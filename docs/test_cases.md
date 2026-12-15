@@ -14,4 +14,4 @@
 |E8|integration/test_cache.py、unit/test_contracts.py|内容变更失效、模型污染、异常释放、Mock、配置与报告|
 |故障|faults/test_detection.py、test_reproduction.py|18 组、3 个对照、重放一致及输入损坏拒绝|
 
-以 pytest -m smoke/accuracy/parity/robustness/performance/regression/fault/full 分别选择对应标记（每次填一个）。full 只选模型，全部层级直接 python -m pytest。统一测试入口为 tests/conftest.py。
+以 pytest -m smoke/accuracy/parity/robustness/performance/regression/fault/full 分别选择对应标记（每次填一个）。full 只选模型，全部层级直接 python -m pytest。统一测试入口为 ??? conftest.py。

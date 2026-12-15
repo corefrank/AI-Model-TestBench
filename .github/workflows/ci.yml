@@ -14,7 +14,7 @@ jobs:
           cache: pip
       - run: python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install -e ".[dev]"
-      - run: ruff check src tests scripts && ruff format --check src tests scripts
+      - run: ruff check conftest.py src tests scripts && ruff format --check conftest.py src tests scripts
       - run: python scripts/download_data.py
       - run: python scripts/train_autoencoder.py
       - run: python scripts/export_models.py

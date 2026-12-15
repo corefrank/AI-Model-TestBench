@@ -1,0 +1,27 @@
+python scripts/download_data.py
+data\EON1-Cell-U.csv b6b4a0ae80ba38332b3ce5f7438b1087b3b0076a7ed2bd637cd4b5a53b218923
+python -m pytest -q --config configs/eon.yaml --results reports\results.json --html=reports\eon.html --self-contained-html --junitxml=reports\eon.xml --cov=ai_model_testbench --cov-branch --cov-report=html:reports\coverage --cov-report=json:reports\coverage.json --cov-report=term
+python : ERROR: usage: __main__.py [options] [file_or_dir] [file_or_dir] [...]
+所在位置 行:2 字符: 135
++ ... ptance | Out-Null; python scripts/run_tests.py --prepare 2>&1 | Tee-O ...
++                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: usage: _...e_or_dir] [...]:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+__main__.py: error: unrecognized arguments: --config --results reports\results.json
+  inifile: D:\1_An_NOTE_selftraining\AI_Model_TestBench\pyproject.toml
+  rootdir: D:\1_An_NOTE_selftraining\AI_Model_TestBench
+
+Traceback (most recent call last):
+  File "D:\1_An_NOTE_selftraining\AI_Model_TestBench\scripts\run_tests.py", line 81, in <module>
+    main()
+  File "D:\1_An_NOTE_selftraining\AI_Model_TestBench\scripts\run_tests.py", line 61, in main
+    run(*options)
+  File "D:\1_An_NOTE_selftraining\AI_Model_TestBench\scripts\run_tests.py", line 13, in run
+    subprocess.run([sys.executable, *args], check=True)
+  File "C:\Users\80539\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['D:\\1_An_NOTE_selftraining\\AI_Model_TestBench\\.venv\\Scripts\\python.exe', 
+'-m', 'pytest', '-q', '--config', 'configs/eon.yaml', '--results', 'reports\\results.json', '--html=reports\\eon.html',
+ '--self-contained-html', '--junitxml=reports\\eon.xml', '--cov=ai_model_testbench', '--cov-branch', '--cov-report=html
+:reports\\coverage', '--cov-report=json:reports\\coverage.json', '--cov-report=term']' returned non-zero exit status 4.

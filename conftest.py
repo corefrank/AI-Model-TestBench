@@ -1,3 +1,5 @@
+"""Register test options before pytest interprets existing YAML paths."""
+
 from collections import Counter
 from pathlib import Path
 from time import perf_counter
