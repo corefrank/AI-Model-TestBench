@@ -1,0 +1,88 @@
+{
+  "manifest": {
+    "model": "conv1d",
+    "version": "v1",
+    "dataset": "EON1-Cell-U",
+    "training": {
+      "kpi": "A",
+      "window": 96,
+      "seed": 791136,
+      "epochs": 24,
+      "batch": 64,
+      "lr": 0.003,
+      "quantile": 0.98
+    },
+    "mean": 3399.156746031746,
+    "std": 2176.6187894068485,
+    "threshold": 1.428100347518921,
+    "files": {
+      "torch": {
+        "name": "weights.pt",
+        "sha256": "4d7d78fab7f87dce68dd537dbe255d844a00ca7eb6b84acaa4259857d69d86fe"
+      },
+      "ort": {
+        "name": "model.onnx",
+        "sha256": "8bceaa048e363efd9771a09a5544e3d98d04bd96079b48d4a564d733b91dbba6"
+      }
+    },
+    "data_sha": "b6b4a0ae80ba38332b3ce5f7438b1087b3b0076a7ed2bd637cd4b5a53b218923",
+    "data_rev": "f8a8b418ed45ff13d7ea9e0793e1bc98da3a8a5c",
+    "inputs": {
+      "kpi": {
+        "shape": [
+          "batch",
+          1,
+          96
+        ],
+        "dtype": "float32"
+      }
+    },
+    "outputs": {
+      "reconstruction": {
+        "shape": [
+          "batch",
+          1,
+          96
+        ],
+        "dtype": "float32"
+      }
+    }
+  },
+  "benchmark": {
+    "threads": [
+      1,
+      2
+    ],
+    "warmup": 20,
+    "iterations": 150,
+    "repeats": 3
+  },
+  "results": {
+    "torch": {
+      "n": 2785,
+      "positives": 33,
+      "precision": 0.2976190476190476,
+      "recall": 0.7575757575757576,
+      "f1": 0.42735042735042733,
+      "ap": 0.48202612757064744,
+      "fpr": 0.021438953488372093,
+      "robust_f1": 0.41739130434782606,
+      "rss_mb": 334.54296875,
+      "p95_ms": 0.3269849999999994,
+      "sha": "360356325199b71cc8002f94d09a03b4e8df90188e6caeb08d16e204336e82c0"
+    },
+    "ort": {
+      "n": 2785,
+      "positives": 33,
+      "precision": 0.2976190476190476,
+      "recall": 0.7575757575757576,
+      "f1": 0.42735042735042733,
+      "ap": 0.48202612757064744,
+      "fpr": 0.021438953488372093,
+      "robust_f1": 0.41739130434782606,
+      "rss_mb": 342.37890625,
+      "p95_ms": 0.07560999999999972,
+      "sha": "93afeff70c97e0dc97c5dd6436fdfabcaadf21f01b5cad5f23c6f3089d09ca62"
+    }
+  }
+}
