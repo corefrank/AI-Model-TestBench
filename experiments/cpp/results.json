@@ -1,0 +1,295 @@
+{
+  "summary": {
+    "PASS": 4,
+    "FAIL": 0,
+    "SKIP": 0,
+    "ERROR": 0,
+    "XFAIL": 0,
+    "XPASS": 0
+  },
+  "counters": {
+    "data_loads": 1,
+    "preprocess": 1,
+    "prepare_s": 0.07243219995871186,
+    "model_loads": 1
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel(R) Core(TM) i7-14700HX",
+    "python": "3.12.16",
+    "torch": "2.8.0+cpu",
+    "ort": "1.23.2",
+    "providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "commit": "0a89360a68f9325a198733e3a6c2ca82eeb6bf98",
+    "device": "cpu",
+    "precision": "fp32",
+    "gpu_used": false
+  },
+  "configuration": {
+    "task": "anomaly",
+    "dataset": "EON1-Cell-U",
+    "model": "conv1d",
+    "version": "v1",
+    "device": "cpu",
+    "backends": [
+      "torch",
+      "ort"
+    ],
+    "batch_sizes": [
+      1,
+      32
+    ],
+    "suites": [
+      "smoke",
+      "accuracy",
+      "parity",
+      "robustness",
+      "performance",
+      "regression"
+    ],
+    "baseline": "artifacts/baselines/v1.json",
+    "training": {
+      "kpi": "A",
+      "window": 96,
+      "seed": 791136,
+      "epochs": 24,
+      "batch": 64,
+      "lr": 0.003,
+      "quantile": 0.98
+    },
+    "policy": {
+      "min_f1": 0.2,
+      "min_recall": 0.15,
+      "max_f1_drop": 0.03,
+      "max_abs": 1e-05,
+      "atol": 1e-05,
+      "rtol": 0.0001,
+      "min_agreement": 0.999,
+      "max_p95_growth": 1.0,
+      "max_rss_mb": 1536,
+      "max_robust_drop": 0.05
+    },
+    "benchmark": {
+      "threads": [
+        1,
+        2
+      ],
+      "warmup": 20,
+      "iterations": 150,
+      "repeats": 3
+    },
+    "perturbations": {
+      "missing": [
+        0,
+        0.01,
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "block": [
+        4,
+        24,
+        96
+      ],
+      "noise": [
+        0.05,
+        0.2,
+        0.5
+      ],
+      "drift": [
+        0.25,
+        1.0
+      ],
+      "extreme": [
+        5,
+        10
+      ],
+      "length": [
+        0.5,
+        0.75
+      ]
+    }
+  },
+  "elapsed_s": 1.361645099997986,
+  "peak_rss_mb": 348.56640625,
+  "tests": [
+    {
+      "test_id": "cpp_tests/test_runner.py::test_cpp_ort[1]",
+      "category": "parity",
+      "group": "cpp_tests",
+      "requirement": "R04",
+      "model": "conv1d",
+      "version": "v1",
+      "backend": null,
+      "data_version": "f8a8b418ed45ff13d7ea9e0793e1bc98da3a8a5c",
+      "config_sha": "d8b4f3fc6cbfa776e570b39d7511a34f40e93217d8333c065e1ef1f17bed7e41",
+      "expected": "test_cpp_ort[1]",
+      "actual": {
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "max_relative": 0.0,
+        "allclose": true,
+        "agreement": 1.0,
+        "runner": "1.23.2 CPU kpi -> reconstruction windows=1",
+        "exe_sha": "37809510ee94ea7e563909ae0782fb132e544eef2b5e9873c882f9ca7b46da99",
+        "input_sha": "1f2f528f9ca5b6b9cd95d9509c2d1d4b6248c9d47e11e3b32dc1750d7ae6370d",
+        "output_sha": "9b2e31600894995dc01ce95e2e8dcadf1a7e6b7e520b8ce9522eeb98ccea1de3",
+        "model": {
+          "name": "model.onnx",
+          "sha256": "8bceaa048e363efd9771a09a5544e3d98d04bd96079b48d4a564d733b91dbba6"
+        }
+      },
+      "thresholds": {
+        "min_f1": 0.2,
+        "min_recall": 0.15,
+        "max_f1_drop": 0.03,
+        "max_abs": 1e-05,
+        "atol": 1e-05,
+        "rtol": 0.0001,
+        "min_agreement": 0.999,
+        "max_p95_growth": 1.0,
+        "max_rss_mb": 1536,
+        "max_robust_drop": 0.05
+      },
+      "status": "PASS",
+      "seconds": 0.5308461000095122,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": true,
+      "reproduce": "python -m pytest --config \"configs/eon.yaml\" \"cpp_tests/test_runner.py::test_cpp_ort[1]\""
+    },
+    {
+      "test_id": "cpp_tests/test_runner.py::test_cpp_ort[32]",
+      "category": "parity",
+      "group": "cpp_tests",
+      "requirement": "R04",
+      "model": "conv1d",
+      "version": "v1",
+      "backend": null,
+      "data_version": "f8a8b418ed45ff13d7ea9e0793e1bc98da3a8a5c",
+      "config_sha": "d8b4f3fc6cbfa776e570b39d7511a34f40e93217d8333c065e1ef1f17bed7e41",
+      "expected": "test_cpp_ort[32]",
+      "actual": {
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "max_relative": 0.0,
+        "allclose": true,
+        "agreement": 1.0,
+        "runner": "1.23.2 CPU kpi -> reconstruction windows=32",
+        "exe_sha": "37809510ee94ea7e563909ae0782fb132e544eef2b5e9873c882f9ca7b46da99",
+        "input_sha": "95fb01c92b7eb4ab12144230f04973f1205df9bc67739365b32782acf2725871",
+        "output_sha": "9aee4a5ab274ccf3ecb659e7c0b031505a2f9ae3b9279bc10191009f49edb4b3",
+        "model": {
+          "name": "model.onnx",
+          "sha256": "8bceaa048e363efd9771a09a5544e3d98d04bd96079b48d4a564d733b91dbba6"
+        }
+      },
+      "thresholds": {
+        "min_f1": 0.2,
+        "min_recall": 0.15,
+        "max_f1_drop": 0.03,
+        "max_abs": 1e-05,
+        "atol": 1e-05,
+        "rtol": 0.0001,
+        "min_agreement": 0.999,
+        "max_p95_growth": 1.0,
+        "max_rss_mb": 1536,
+        "max_robust_drop": 0.05
+      },
+      "status": "PASS",
+      "seconds": 0.2022183999652043,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": true,
+      "reproduce": "python -m pytest --config \"configs/eon.yaml\" \"cpp_tests/test_runner.py::test_cpp_ort[32]\""
+    },
+    {
+      "test_id": "cpp_tests/test_runner.py::test_cpp_ort[None]",
+      "category": "parity",
+      "group": "cpp_tests",
+      "requirement": "R04",
+      "model": "conv1d",
+      "version": "v1",
+      "backend": null,
+      "data_version": "f8a8b418ed45ff13d7ea9e0793e1bc98da3a8a5c",
+      "config_sha": "d8b4f3fc6cbfa776e570b39d7511a34f40e93217d8333c065e1ef1f17bed7e41",
+      "expected": "test_cpp_ort[None]",
+      "actual": {
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "max_relative": 0.0,
+        "allclose": true,
+        "agreement": 1.0,
+        "runner": "1.23.2 CPU kpi -> reconstruction windows=2785",
+        "exe_sha": "37809510ee94ea7e563909ae0782fb132e544eef2b5e9873c882f9ca7b46da99",
+        "input_sha": "26a704722bd15003da8e4409a9c24501307d3fb39dbfde4c5ad7dacaf9543424",
+        "output_sha": "718ff8e79e17b9faedad382bbf2fbd25703275d500259126f19a03add7699a0e",
+        "model": {
+          "name": "model.onnx",
+          "sha256": "8bceaa048e363efd9771a09a5544e3d98d04bd96079b48d4a564d733b91dbba6"
+        }
+      },
+      "thresholds": {
+        "min_f1": 0.2,
+        "min_recall": 0.15,
+        "max_f1_drop": 0.03,
+        "max_abs": 1e-05,
+        "atol": 1e-05,
+        "rtol": 0.0001,
+        "min_agreement": 0.999,
+        "max_p95_growth": 1.0,
+        "max_rss_mb": 1536,
+        "max_robust_drop": 0.05
+      },
+      "status": "PASS",
+      "seconds": 0.30512680002721027,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": true,
+      "reproduce": "python -m pytest --config \"configs/eon.yaml\" \"cpp_tests/test_runner.py::test_cpp_ort[None]\""
+    },
+    {
+      "test_id": "cpp_tests/test_runner.py::test_cpp_rejects_partial",
+      "category": "cpp_tests",
+      "group": "cpp_tests",
+      "requirement": "R03",
+      "model": "conv1d",
+      "version": "v1",
+      "backend": null,
+      "data_version": "f8a8b418ed45ff13d7ea9e0793e1bc98da3a8a5c",
+      "config_sha": "d8b4f3fc6cbfa776e570b39d7511a34f40e93217d8333c065e1ef1f17bed7e41",
+      "expected": "test_cpp_rejects_partial",
+      "actual": {},
+      "thresholds": {
+        "min_f1": 0.2,
+        "min_recall": 0.15,
+        "max_f1_drop": 0.03,
+        "max_abs": 1e-05,
+        "atol": 1e-05,
+        "rtol": 0.0001,
+        "min_agreement": 0.999,
+        "max_p95_growth": 1.0,
+        "max_rss_mb": 1536,
+        "max_robust_drop": 0.05
+      },
+      "status": "PASS",
+      "seconds": 0.17050770006608218,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": false,
+      "reproduce": "python -m pytest --config \"configs/eon.yaml\" \"cpp_tests/test_runner.py::test_cpp_rejects_partial\""
+    }
+  ]
+}

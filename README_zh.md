@@ -54,3 +54,7 @@ run_tests.py 生成 reports/eon.html、eon.xml、results.json、coverage/index.h
 [架构](docs/architecture.md) · [测试计划](docs/test_plan.md) · [用例](docs/test_cases.md) · [调研](docs/source_review.md) · [贡献](docs/contributions.md) · [进展](docs/progress.md)
 
 当前结果限合成 KPI A，33 个正例、59 个误报。单机 CPU 串行运行。旧 ONNX 导出器有弃用警告。远程 Actions 未执行。未证明生产网络、团队经历或端侧板卡效果。
+
+## 可选扩展
+
+[视觉、量化、C++ 命令与结果](docs/extensions.md)。固定 COCO 20 张子集上视觉 14 项通过，新增 C++ 4 项通过。YOLOX 代码包含 Apache-2.0 组件。INT8 QDQ 有 4 个判决变化且体积增加，保留 FP32。Dockerfile 供 docker build -t ai-model-testbench . 和 docker run --rm ai-model-testbench 使用，本机 Docker 守护进程未启动，容器尚未验证。

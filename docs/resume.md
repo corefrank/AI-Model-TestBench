@@ -16,3 +16,11 @@
 - 对[六类时序扰动](../experiments/p0/summaries/robustness.csv)进行双端回归，识别整体漂移 1 个训练标准差时 F1 从 0.427 降到 0.037 的失效模式。实现见 perturb.py 与 test_robustness。
 
 工作流已配置，未运行远程 GitHub Actions。个人贡献边界见 contributions.md。无板卡、生产网络或人工定位耗时结论。
+
+## C · 视觉感知推理验证（CPU）
+
+- 接入 [YOLOX-Nano](extensions.md)，复用双后端、计时和报告模块，原平台 src 包修改 0 个文件，共享 pytest 入口修改 1 个文件。新增 14 项视觉验证，原 142 项 EON 回归通过。
+- 在固定的 [COCO val2017 前 20 张子集](../experiments/vision/accuracy.csv)上比较双端输出，mAP 均为 0.3718，并评估模糊、噪声、亮度和分辨率扰动。实现见 testbench_vision/detection.py。
+- 基于 benchmark.measure 和 vision_tests，在同一已解码图像上测量三轮单线程 CPU 端到端 P95，中位数从 PyTorch 41.03 ms 降至 ORT 22.11 ms，[逐轮计时](../experiments/vision/timing.csv)。没有嵌入式设备实测。
+
+部署方向可补充 [C++ 对照](../experiments/cpp/results.json)。CMake 构建 ONNX Runtime C++ 推理程序，对 EON 全部 2785 窗口与 Python ORT 对比，最大绝对误差为 0。静态 QDQ 对照未带来可信的综合收益，详见 [扩展结果](extensions.md)。

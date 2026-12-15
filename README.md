@@ -38,3 +38,18 @@ Local outputs include reports/eon.html, reports/eon.xml, reports/results.json an
 [Results and methodology](docs/experimental_results.md) · [Architecture](docs/architecture.md) · [Source audit](docs/source_review.md) · [Test plan](docs/test_plan.md) · [Traceability](docs/requirements_traceability.md) · [Contribution boundaries](docs/contributions.md)
 
 The evaluation covers KPI A only. March is excluded because of shared subsequences with April. Precision was 29.76% and recall 75.76%. The fault catalog measures known scenarios. Timings are specific to the local CPU. Code is MIT licensed. Third-party data remains under its own terms.
+
+## Optional CPU extensions
+
+[Reproduction and measurements](docs/extensions.md) include 14 YOLOX Nano tests on the first 20 COCO val2017 images by ID, 4 C++ ORT tests, and profiling and static INT8 trials. The mixed QDQ model grew in size and failed FP32 parity. The default remains FP32. Dockerfile provided, container build unverified.
+
+```powershell
+python -m pip install -e ".[dev,vision]"
+python scripts/prepare_vision.py
+python -m pytest vision_tests --config configs/yolox.yaml --results reports/vision.json
+python scripts/optimize_ort.py
+python scripts/build_cpp.py
+python -m pytest cpp_tests --results reports/cpp.json
+```
+
+The C++ build script targets Windows x64 and Visual Studio 2022. See the [third-party notices](THIRD_PARTY_NOTICES.md) for Apache-2.0 components.
