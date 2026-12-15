@@ -1,0 +1,124 @@
+python -m pip freeze
+cloudpickle==3.1.3
+colorama==0.4.6
+coloredlogs==15.0.1
+contourpy==1.4.0
+coverage==7.18.0
+cycler==0.12.1
+filelock==4.6.1
+flatbuffers==26.12.11
+fonttools==4.69.1
+fsspec==2026.9.0
+humanfriendly==10.1
+iniconfig==2.3.1
+Jinja2==3.1.6
+joblib==1.6.0
+kiwisolver==1.5.1
+MarkupSafe==3.0.4
+matplotlib==3.10.7
+ml_dtypes==0.7.0
+mpmath==1.3.0
+networkx==3.7
+numpy==2.2.6
+onnx==1.19.1
+onnxruntime==1.23.2
+packaging==26.4
+pandas==2.3.3
+pillow==13.0.0
+pluggy==1.7.0
+protobuf==7.37.0
+psutil==7.1.3
+Pygments==2.21.0
+pyparsing==3.3.3
+pyreadline3==3.5.6
+pytest==8.4.2
+pytest-cov==7.0.0
+pytest-html==4.1.1
+pytest-metadata==3.1.1
+python-dateutil==4.0.0
+pytz==2026.6
+PyYAML==6.0.3
+ruff==0.14.5
+scikit-learn==1.7.2
+scipy==1.18.1
+setuptools==84.2.1
+sympy==1.14.0
+threadpoolctl==3.8.0
+torch==2.8.0
+torchvision==0.23.0
+typing_extensions==4.16.0
+tzdata==2026.6
+exit=0
+python src/train.py --epochs 2 --batch-size 64
+epoch=1 train_loss=2.3067 val_acc=0.1152
+epoch=2 train_loss=2.2891 val_acc=0.1387
+Saved checkpoint to artifacts/model.pt
+exit=0
+python src/export_onnx.py
+python : D:\1_An_NOTE_selftraining\AI_Model_TestBench\.research\mini\src\export_onnx.py:35: DeprecationWarning: You are
+ using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter will
+ be the default. To switch now, set dynamo=True in torch.onnx.export. This new exporter supports features like exportin
+g LLMs with DynamicCache. We encourage you to try it and share feedback to help improve the experience. Learn more abou
+t the new export logic: https://pytorch.org/docs/stable/onnx_dynamo.html. For exporting control flow: https://pytorch.o
+rg/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html.
+所在位置 行:2 字符: 767
++ ... -Object -FilePath "$dest/b0.log" -Append; python @params 2>&1 | Tee-O ...
++                                               ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (D:\1_An_NOTE_se..._tutorial.html.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  torch.onnx.export(
+Loaded checkpoint: artifacts/model.pt
+Exported ONNX to artifacts/model.onnx
+exit=0
+python src/parity_check.py
+{'all_close': True, 'max_abs_diff': 5.960464477539063e-08, 'mean_abs_diff': 2.2538007016237316e-08, 'atol': 0.0001, 'rtol': 0.001}
+exit=0
+python -m pytest -q
+.......................                                                  [100%]
+23 passed in 1.72s
+exit=0
+python src/accuracy_compare.py --val-samples 512
+{
+  "dataset": "synthetic",
+  "data_dir": "artifacts/data",
+  "total_samples": 512,
+  "pytorch_acc": 0.13671875,
+  "onnx_acc": 0.13671875,
+  "pred_match_rate": 1.0
+}
+exit=0
+python src/benchmark.py --backend ort --device cpu --batch-size 4 --warmup 20 --iters 100 --mode core --out artifacts/bench.json
+{
+  "backend": "onnxruntime",
+  "backend_extra": {
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "device": "cpu"
+  },
+  "model_path": "artifacts/model.onnx",
+  "mode": "core",
+  "device": "cpu",
+  "precision": "fp16",
+  "batch_size": 4,
+  "warmup": 20,
+  "iters": 100,
+  "latency_ms": {
+    "p50": 0.086199986981228,
+    "p90": 0.10489998385310179,
+    "p95": 0.12444500753190363,
+    "p99": 0.17437998845707628,
+    "mean": 0.09236800018697977,
+    "min": 0.0798000255599618,
+    "max": 0.18229999113827944
+  },
+  "fps": 10826.260154769057,
+  "dropped_frames": 0,
+  "queue_depth": 0
+}
+exit=0
+python src/gate_regression.py --current artifacts/bench.json --baseline artifacts/absent.json
+No baseline.json found. Skipping regression gate.
+Current p95(ms): 0.124445
+exit=0

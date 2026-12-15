@@ -1,0 +1,28 @@
+{
+  "backend": "onnxruntime",
+  "backend_extra": {
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "device": "cpu"
+  },
+  "model_path": "artifacts/model.onnx",
+  "mode": "core",
+  "device": "cpu",
+  "precision": "fp16",
+  "batch_size": 4,
+  "warmup": 20,
+  "iters": 100,
+  "latency_ms": {
+    "p50": 0.086199986981228,
+    "p90": 0.10489998385310179,
+    "p95": 0.12444500753190363,
+    "p99": 0.17437998845707628,
+    "mean": 0.09236800018697977,
+    "min": 0.0798000255599618,
+    "max": 0.18229999113827944
+  },
+  "fps": 10826.260154769057,
+  "dropped_frames": 0,
+  "queue_depth": 0
+}
