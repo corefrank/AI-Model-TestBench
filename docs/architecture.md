@@ -25,4 +25,4 @@ Registry 按模型名与版本定位 manifest，包含数据提交、文件 SHA�
 
 Pool.use 以完整配置、数据、manifest 和后端文件内容指纹决定失效。每次仍校验字节，节省的是 CSV 解析、建窗和会话创建。缓存值以只读 NumPy 视图、隔离的 DataFrame/任务副本提供。退出检查参数/buffer 版本与训练模式，关闭或改变模型则销毁。只允许经过评审的进程内用例，无法防蓄意改写底层存储。性能与版本测试重新建会话，避开缓存污染冷启动。
 
-新增后端需实现 backends.Backend.load/run 和工厂注册、声明兼容设备与元数据并增加配置校验及契约测试。新增任务应实现 tasks.Task，将加载、输入生成、真值对齐、扰动和指标放入适配层，扩展 config、Registry 构造器、Resources 和任务专属断言。现有 benchmark.measure 可直接复用，evaluation.performance 的窗口切片仍为时序专用。当前只验证一个任务，不能宣称已量化跨任务复用率。
+新增后端需实现 backends.Backend.load/run 和工厂注册、声明兼容设备与元数据并增加配置校验及契约测试。新增任务应实现 tasks.Task，将加载、输入生成、真值对齐、扰动和指标放入适配层，扩展 config、Registry 构造器、Resources 和任务专属断言。现有 benchmark.measure 可直接复用，evaluation.performance 的窗口切片仍为时序专用。P0 仅验证时序任务。后续视觉接入使用单独的 VisionRegistry 与 session fixture，修改范围见 [扩展报告](extensions.md)。
