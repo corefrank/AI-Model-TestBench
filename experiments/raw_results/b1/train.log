@@ -1,0 +1,32 @@
+python : INFO epoch=1 loss=1.6418774
+所在位置 行:2 字符: 139
++ ... sults/b1 | Out-Null; python scripts/train_autoencoder.py 2>&1 | Tee-O ...
++                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO epoch=1 loss=1.6418774:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+INFO epoch=2 loss=0.8327658
+INFO epoch=3 loss=0.5696425
+INFO epoch=4 loss=0.4244889
+INFO epoch=5 loss=0.3531011
+INFO epoch=6 loss=0.3358099
+INFO epoch=7 loss=0.3102179
+INFO epoch=8 loss=0.2734393
+INFO epoch=9 loss=0.2601246
+INFO epoch=10 loss=0.2483414
+INFO epoch=11 loss=0.2395638
+INFO epoch=12 loss=0.2317898
+INFO epoch=13 loss=0.2262762
+INFO epoch=14 loss=0.2344240
+INFO epoch=15 loss=0.2204952
+INFO epoch=16 loss=0.2156624
+INFO epoch=17 loss=0.2146962
+INFO epoch=18 loss=0.2309219
+INFO epoch=19 loss=0.2075436
+INFO epoch=20 loss=0.2003019
+INFO epoch=21 loss=0.2017582
+INFO epoch=22 loss=0.1985870
+INFO epoch=23 loss=0.2041245
+INFO epoch=24 loss=0.1933310
+INFO fit_windows=1921 cal_windows=577 parameters={'mean': 3399.156746031746, 'std': 2176.6187894068485, 'threshold': 1.
+428100347518921}
