@@ -21,6 +21,8 @@ def validate(df: pd.DataFrame) -> None:
         raise ValueError("non-numeric column")
     if not np.isfinite(df.iloc[:, 1:].to_numpy()).all():
         raise ValueError("nonfinite data")
+    if (df.A < 0).any():
+        raise ValueError("KPI A outside nonnegative policy")
     labels = df.iloc[:, 2::2]
     if not labels.isin([-1, 0, 1]).all().all() or labels.iloc[:2688].any().any():
         raise ValueError("label range or training contamination")

@@ -11,6 +11,7 @@ import numpy as np
 import torch
 import yaml
 from . import eon, quality
+from .diagnostics import classify, capture
 from .backends import backend
 from .compare import compare
 from .config import load_config
@@ -191,7 +192,7 @@ def exercise(s: Scenario, full: bool) -> dict:
         return result
 
 
-def trial(case: str, cfg: dict, folder: Path, full: bool) -> dict:
+def trial(case: str, cfg: dict, folder: Path, full: bool, bundle: Path | None = None) -> dict:
     start = time.perf_counter()
     s = inject(case, cfg, folder)
     result = dict(
@@ -216,5 +217,17 @@ def trial(case: str, cfg: dict, folder: Path, full: bool) -> dict:
             exception=type(exc).__name__,
             trace=traceback.format_exc(),
         )
+    analyze = time.perf_counter_ns()
+    label = classify(result["stage"], result["error"])
+    result["analysis_ms"] = (time.perf_counter_ns() - analyze) / 1e6
+    result.update(
+        classification=label,
+        located=label == result["expected"],
+        missed=bool(result["injected"] and not result["detected"]),
+        command=f"python scripts/reproduce_failure.py --case {case}",
+    )
+    if bundle and result["detected"]:
+        result["input_sha"] = capture(s, bundle)
+        dump(bundle / "failure.json", result | dict(config=cfg, manifest=Registry(cfg).metadata()))
     result["seconds"] = time.perf_counter() - start
     return result

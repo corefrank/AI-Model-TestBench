@@ -5,10 +5,15 @@ import pytest
 from ai_model_testbench.config import load_config, SUITES
 from ai_model_testbench.io_utils import digest, REV
 from ai_model_testbench.report import write_report, environment
-from ai_model_testbench.resources import Resources
+from ai_model_testbench.cache import Pool
+from ai_model_testbench.io_utils import dump
+import numpy as np
+from copy import deepcopy
 
 
 def pytest_addoption(parser):
+    parser.addoption("--isolated", action="store_true")
+    parser.addoption("--failure-dir", default="reports/failures")
     parser.addoption("--config", default="configs/eon.yaml")
     parser.addoption("--results", default="reports/results.json")
     parser.addoption(
@@ -51,18 +56,22 @@ def pytest_collection_modifyitems(config, items):
                 item.add_marker(pytest.mark.skip(reason="suite disabled by YAML"))
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def cfg(pytestconfig):
-    return pytestconfig.bench
+    return deepcopy(pytestconfig.bench)
+
+
+@pytest.fixture(scope="session")
+def pool(pytestconfig):
+    resource_pool = Pool(pytestconfig.counts)
+    yield resource_pool
+    resource_pool.close()
 
 
 @pytest.fixture
-def bench(cfg, pytestconfig):
-    resource = Resources(cfg, pytestconfig.counts)
-    try:
+def bench(cfg, pytestconfig, pool):
+    with pool.use(cfg, not pytestconfig.getoption("--isolated")) as resource:
         yield resource
-    finally:
-        resource.close()
 
 
 @pytest.fixture
@@ -118,6 +127,17 @@ def pytest_runtest_makereport(item, call):
             parametrized=hasattr(item, "callspec"),
             reproduce=f'python -m pytest --config "{config.getoption("--config")}" "{item.nodeid}"',
         )
+    if report.failed:
+        folder = Path(config.getoption("--failure-dir")) / digest(item.nodeid.encode())[:16]
+        row = config.rows[item.nodeid]
+        folder.mkdir(parents=True, exist_ok=True)
+        resource = item.funcargs.get("bench")
+        if resource:
+            np.savez_compressed(folder / "clean.npz", **resource.x)
+            row["clean_input"] = str(folder / "clean.npz")
+        if config.getoption("--timing-gate"):
+            row["reproduce"] += " --timing-gate"
+        dump(folder / "failure.json", dict(event=row, configuration=c, environment=config.machine))
     if report.when == "setup":
         item.setup_s = report.duration
 
