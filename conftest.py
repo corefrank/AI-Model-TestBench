@@ -26,7 +26,21 @@ def pytest_addoption(parser):
 def pytest_configure(config):
     config.started = perf_counter()
     path = Path(config.getoption("--config"))
-    config.bench = load_config(path)
+    import yaml
+
+    raw = yaml.safe_load(path.read_text(encoding="utf8"))
+    if isinstance(raw, dict) and raw.get("task") == "detection":
+        if (raw["model"], raw["version"], raw["device"], raw["dataset"], raw["backends"]) != (
+            "yolox-nano",
+            "0.1.1rc0",
+            "cpu",
+            "COCO-val2017-first20",
+            ["torch", "ort"],
+        ):
+            raise pytest.UsageError("unsupported detection matrix")
+        config.bench = raw
+    else:
+        config.bench = load_config(path)
     config.checksum = digest(path.read_bytes())
     config.rows = {}
     config.counts = Counter()
@@ -52,6 +66,10 @@ def pytest_generate_tests(metafunc):
 def pytest_collection_modifyitems(config, items):
     for item in items:
         marks = {m.name for m in item.iter_markers()}
+        if ("vision_tests" in item.path.parts) != (config.bench["task"] == "detection"):
+            raise pytest.UsageError(
+                "use vision_tests --config configs/yolox.yaml for detection, tests --config configs/eon.yaml for EON"
+            )
         if "model" in item.path.parts:
             item.add_marker(pytest.mark.full)
             if marks & SUITES and not marks.intersection(config.bench["suites"]):
@@ -115,7 +133,7 @@ def pytest_runtest_makereport(item, call):
             model=c["model"],
             version=c["version"],
             backend=params.get("engine", params.get("pair")),
-            data_version=REV,
+            data_version=REV if c["task"] == "anomaly" else c["dataset"],
             config_sha=config.checksum,
             expected=item.obj.__doc__ or item.name,
             actual=getattr(item, "details", {}),
@@ -125,7 +143,7 @@ def pytest_runtest_makereport(item, call):
             stage=report.when if report.failed else None,
             reason=str(call.excinfo.value) if call.excinfo else None,
             traceback=report.longreprtext if report.failed else None,
-            seed=c["training"]["seed"],
+            seed=c.get("training", c)["seed"],
             parametrized=hasattr(item, "callspec"),
             reproduce=f'python -m pytest --config "{config.getoption("--config")}" "{item.nodeid}"',
         )

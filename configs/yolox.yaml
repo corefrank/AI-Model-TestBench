@@ -1,0 +1,10 @@
+task: detection
+model: yolox-nano
+version: 0.1.1rc0
+device: cpu
+dataset: COCO-val2017-first20
+backends: [torch, ort]
+benchmark: {warmup: 5, iterations: 30, repeats: 3, threads: [1]}
+policy: {score: 0.1, nms: 0.45, atol: 0.001, rtol: 0.001, map_delta: 0.005}
+perturbations: {blur: [7], brightness: [0.6], noise: [15], resolution: [0.5]}
+seed: 791136

@@ -1,0 +1,236 @@
+{
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel(R) Core(TM) i7-14700HX",
+    "python": "3.12.16",
+    "torch": "2.8.0+cpu",
+    "ort": "1.23.2",
+    "providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "commit": "e22f5cba3eb9817a136660a01aa42ad06dcdcb99",
+    "device": "cpu",
+    "precision": "fp32",
+    "gpu_used": false
+  },
+  "config": {
+    "task": "anomaly",
+    "dataset": "EON1-Cell-U",
+    "model": "conv1d",
+    "version": "v1",
+    "device": "cpu",
+    "backends": [
+      "torch",
+      "ort"
+    ],
+    "batch_sizes": [
+      1,
+      32
+    ],
+    "suites": [
+      "smoke",
+      "accuracy",
+      "parity",
+      "robustness",
+      "performance",
+      "regression"
+    ],
+    "baseline": "artifacts/baselines/v1.json",
+    "training": {
+      "kpi": "A",
+      "window": 96,
+      "seed": 791136,
+      "epochs": 24,
+      "batch": 64,
+      "lr": 0.003,
+      "quantile": 0.98
+    },
+    "policy": {
+      "min_f1": 0.2,
+      "min_recall": 0.15,
+      "max_f1_drop": 0.03,
+      "max_abs": 1e-05,
+      "atol": 1e-05,
+      "rtol": 0.0001,
+      "min_agreement": 0.999,
+      "max_p95_growth": 1.0,
+      "max_rss_mb": 1536,
+      "max_robust_drop": 0.05
+    },
+    "benchmark": {
+      "threads": [
+        1,
+        2
+      ],
+      "warmup": 20,
+      "iterations": 150,
+      "repeats": 3
+    },
+    "perturbations": {
+      "missing": [
+        0,
+        0.01,
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "block": [
+        4,
+        24,
+        96
+      ],
+      "noise": [
+        0.05,
+        0.2,
+        0.5
+      ],
+      "drift": [
+        0.25,
+        1.0
+      ],
+      "extreme": [
+        5,
+        10
+      ],
+      "length": [
+        0.5,
+        0.75
+      ]
+    }
+  },
+  "fp32": {
+    "model": "conv1d",
+    "version": "v1",
+    "dataset": "EON1-Cell-U",
+    "training": {
+      "kpi": "A",
+      "window": 96,
+      "seed": 791136,
+      "epochs": 24,
+      "batch": 64,
+      "lr": 0.003,
+      "quantile": 0.98
+    },
+    "mean": 3399.156746031746,
+    "std": 2176.6187894068485,
+    "threshold": 1.428100347518921,
+    "files": {
+      "torch": {
+        "name": "weights.pt",
+        "sha256": "4d7d78fab7f87dce68dd537dbe255d844a00ca7eb6b84acaa4259857d69d86fe"
+      },
+      "ort": {
+        "name": "model.onnx",
+        "sha256": "8bceaa048e363efd9771a09a5544e3d98d04bd96079b48d4a564d733b91dbba6"
+      }
+    },
+    "data_sha": "b6b4a0ae80ba38332b3ce5f7438b1087b3b0076a7ed2bd637cd4b5a53b218923",
+    "data_rev": "f8a8b418ed45ff13d7ea9e0793e1bc98da3a8a5c",
+    "inputs": {
+      "kpi": {
+        "shape": [
+          "batch",
+          1,
+          96
+        ],
+        "dtype": "float32"
+      }
+    },
+    "outputs": {
+      "reconstruction": {
+        "shape": [
+          "batch",
+          1,
+          96
+        ],
+        "dtype": "float32"
+      }
+    }
+  },
+  "qdq": {
+    "model": "conv1d",
+    "version": "v1",
+    "dataset": "EON1-Cell-U",
+    "training": {
+      "kpi": "A",
+      "window": 96,
+      "seed": 791136,
+      "epochs": 24,
+      "batch": 64,
+      "lr": 0.003,
+      "quantile": 0.98
+    },
+    "mean": 3399.156746031746,
+    "std": 2176.6187894068485,
+    "threshold": 1.428100347518921,
+    "files": {
+      "torch": {
+        "name": "weights.pt",
+        "sha256": "4d7d78fab7f87dce68dd537dbe255d844a00ca7eb6b84acaa4259857d69d86fe"
+      },
+      "ort": {
+        "name": "qdq.onnx",
+        "sha256": "5cc9fc5e61c38dffdb9873d402e94a4909ea6fa40ea71001ebfae827272b8193"
+      }
+    },
+    "data_sha": "b6b4a0ae80ba38332b3ce5f7438b1087b3b0076a7ed2bd637cd4b5a53b218923",
+    "data_rev": "f8a8b418ed45ff13d7ea9e0793e1bc98da3a8a5c",
+    "inputs": {
+      "kpi": {
+        "shape": [
+          "batch",
+          1,
+          96
+        ],
+        "dtype": "float32"
+      }
+    },
+    "outputs": {
+      "reconstruction": {
+        "shape": [
+          "batch",
+          1,
+          96
+        ],
+        "dtype": "float32"
+      }
+    }
+  },
+  "calibration_windows": 1921,
+  "profile_us": {
+    "fp32": {
+      "Slice": 4690,
+      "FusedConv": 3708,
+      "Mul": 2325,
+      "AveragePool": 1916,
+      "ConvTranspose": 1513,
+      "Concat": 1463,
+      "FusedGemm": 449,
+      "Gemm": 288,
+      "Reshape": 283,
+      "Flatten": 264,
+      "Relu": 264,
+      "Shape": 199
+    },
+    "qdq": {
+      "DequantizeLinear": 2279,
+      "QLinearConv": 1720,
+      "QuantizeLinear": 1660,
+      "ConvTranspose": 934,
+      "Transpose": 741,
+      "Relu": 539,
+      "Slice": 514,
+      "QGemm": 463,
+      "AveragePool": 427,
+      "Mul": 306,
+      "Concat": 290,
+      "Gemm": 282,
+      "Reshape": 223,
+      "Tanh": 171,
+      "Flatten": 161,
+      "Shape": 155
+    }
+  }
+}

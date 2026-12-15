@@ -1,0 +1,1 @@
+"""Optional COCO validation extension."""

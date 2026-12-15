@@ -1,0 +1,17 @@
+python : WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/m
+icrosoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+所在位置 行:2 字符: 64
++ ... ONUTF8='1'; python scripts/optimize_ort.py --out experiments/ort 2>&1 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING:root:Pl.../cpu/ReadMe.md :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+WARNING:root:Please consider pre-processing before quantization. See https://github.com/microsoft/onnxruntime-inference
+-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+{'fp32': {'Slice': 4690, 'FusedConv': 3708, 'Mul': 2325, 'AveragePool': 1916, 'ConvTranspose': 1513, 'Concat': 1463, 'FusedGemm': 449, 'Gemm': 288, 'Reshape': 283, 'Flatten': 264, 'Relu': 264, 'Shape': 199}, 'qdq': {'DequantizeLinear': 2279, 'QLinearConv': 1720, 'QuantizeLinear': 1660, 'ConvTranspose': 934, 'Transpose': 741, 'Relu': 539, 'Slice': 514, 'QGemm': 463, 'AveragePool': 427, 'Mul': 306, 'Concat': 290, 'Gemm': 282, 'Reshape': 223, 'Tanh': 171, 'Flatten': 161, 'Shape': 155}}
+          repeat    bytes    p95_ms   throughput      rss_mb  agreement       n  positives  precision    recall       f1        ap       fpr   max_abs  mean_abs  max_relative  allclose
+variant                                                                                                                                                                                 
+fp32         1.0  16636.0  0.669395  2878.106436  398.675781   1.000000  2785.0       33.0   0.297619  0.757576  0.42735  0.482026  0.021439  0.000000  0.000000      0.000000       1.0
+fp32-2t      1.0  16636.0  0.539595  3064.401461  398.640625   1.000000  2785.0       33.0   0.297619  0.757576  0.42735  0.482026  0.021439  0.000000  0.000000      0.000000       1.0
+fp32-off     1.0  16636.0  0.524105  3707.594389  398.675781   1.000000  2785.0       33.0   0.297619  0.757576  0.42735  0.482026  0.021439  0.000000  0.000000      0.000000       1.0
+qdq          1.0  19728.0  0.648760  3231.233534  398.617188   0.998564  2785.0       33.0   0.297619  0.757576  0.42735  0.479065  0.021439  0.129096  0.008136   1398.455444       0.0
