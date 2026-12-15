@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "--results",
+    "experiments/p0/raw_results/split-parity.json",
+    "tests/model",
+    "-m",
+    "parity"
+  ],
+  "wall_s": 4.3225019999663346,
+  "code": 0
+}

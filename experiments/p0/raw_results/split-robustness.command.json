@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "--results",
+    "experiments/p0/raw_results/split-robustness.json",
+    "tests/model",
+    "-m",
+    "robustness"
+  ],
+  "wall_s": 5.969150200020522,
+  "code": 0
+}

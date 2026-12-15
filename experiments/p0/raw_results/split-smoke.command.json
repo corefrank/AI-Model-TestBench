@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "--results",
+    "experiments/p0/raw_results/split-smoke.json",
+    "tests/model",
+    "-m",
+    "smoke"
+  ],
+  "wall_s": 4.292584599985275,
+  "code": 0
+}

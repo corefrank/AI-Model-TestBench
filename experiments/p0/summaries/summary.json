@@ -1,0 +1,26 @@
+{
+  "statuses": {
+    "PASS": 131,
+    "FAIL": 0,
+    "SKIP": 0,
+    "ERROR": 0,
+    "XFAIL": 0,
+    "XPASS": 0
+  },
+  "groups": {
+    "faults": 40,
+    "integration": 5,
+    "model": 64,
+    "unit": 22
+  },
+  "parametrized": 119,
+  "lines": 0.8767650834403081,
+  "branches": 0.8398058252427184,
+  "defects": 18,
+  "controls": 3,
+  "basic": 10,
+  "full": 18,
+  "located": 18,
+  "false_positive": 0,
+  "replay": 18
+}

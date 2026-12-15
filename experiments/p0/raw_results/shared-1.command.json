@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "--results",
+    "experiments/p0/raw_results/shared-1.json",
+    "tests/model",
+    "-m",
+    "smoke or accuracy or parity or robustness"
+  ],
+  "wall_s": 6.210569299990311,
+  "code": 0
+}

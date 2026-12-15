@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "--results",
+    "experiments/p0/raw_results/timing.json",
+    "tests/model",
+    "-m",
+    "performance or regression",
+    "--timing-gate"
+  ],
+  "wall_s": 6.199758299975656,
+  "code": 0
+}

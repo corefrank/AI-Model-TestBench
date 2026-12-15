@@ -1,0 +1,22 @@
+case,definition,injected,expected,basic,full,basic_stage,stage,classification,located,missed,analysis_ms,command
+F01,missing KPI column,True,schema,True,True,data,data,schema,True,False,0.0074,python scripts/reproduce_failure.py --case F01
+F02,insert NaN,True,finite,True,True,preprocess,data,finite,True,False,0.0064,python scripts/reproduce_failure.py --case F02
+F03,swap timestamps,True,order,False,True,,data,order,True,False,0.0079,python scripts/reproduce_failure.py --case F03
+F04,duplicate record,True,duplicate,False,True,,data,duplicate,True,False,0.0063,python scripts/reproduce_failure.py --case F04
+F05,offset mean,True,scaler,False,True,,data,scaler,True,False,0.0079,python scripts/reproduce_failure.py --case F05
+F06,overlap fit/cal,True,split,False,True,,data,split,True,False,0.0076,python scripts/reproduce_failure.py --case F06
+F07,truncate local weights,True,integrity,True,True,checkpoint,checkpoint,integrity,True,False,0.0076,python scripts/reproduce_failure.py --case F07
+F08,wrong layer size,True,structure,True,True,checkpoint,checkpoint,structure,True,False,0.0073,python scripts/reproduce_failure.py --case F08
+F09,float64 ORT input,True,dtype,True,True,inference,inference,dtype,True,False,0.012,python scripts/reproduce_failure.py --case F09
+F10,short window,True,shape,True,True,inference,inference,shape,True,False,0.0083,python scripts/reproduce_failure.py --case F10
+F11,offset ORT output,True,parity,False,True,,parity,parity,True,False,0.0095,python scripts/reproduce_failure.py --case F11
+F12,zero threshold,True,threshold,True,True,accuracy,data,threshold,True,False,0.0084,python scripts/reproduce_failure.py --case F12
+F13,delay ORT by 10 ms,True,latency,False,True,,latency,latency,True,False,0.0219,python scripts/reproduce_failure.py --case F13
+F14,hide provider,True,provider,True,True,provider,provider,provider,True,False,0.0071,python scripts/reproduce_failure.py --case F14
+F15,missing baseline,True,baseline,False,True,,baseline,baseline,True,False,0.0124,python scripts/reproduce_failure.py --case F15
+F16,broken YAML,True,config,True,True,config,config,config,True,False,0.0083,python scripts/reproduce_failure.py --case F16
+F17,raise on execution,True,inference,True,True,inference,inference,inference,True,False,0.0148,python scripts/reproduce_failure.py --case F17
+F18,file as parent,True,report,False,True,,report,report,True,False,0.0082,python scripts/reproduce_failure.py --case F18
+C01,control,False,clean,False,False,,,clean,True,False,0.0063,
+C02,control,False,clean,False,False,,,clean,True,False,0.0033,
+C03,control,False,clean,False,False,,,clean,True,False,0.0028,

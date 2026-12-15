@@ -1,0 +1,33 @@
+........................................................................ [ 54%]
+...........................................................              [100%]
+- generated xml file: D:\1_An_NOTE_selftraining\AI_Model_TestBench\reports\eon.xml -
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.16-final-0 _______________
+
+Name                                    Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------------------------------------
+src\ai_model_testbench\__init__.py          0      0      0      0   100%
+src\ai_model_testbench\backends.py         92      3     30      3    95%   89, 111, 126
+src\ai_model_testbench\benchmark.py        33      0      2      0   100%
+src\ai_model_testbench\cache.py            46      3      8      0    94%   53-55
+src\ai_model_testbench\cli.py               9      9      0      0     0%   1-11
+src\ai_model_testbench\compare.py           8      1      2      1    80%   7
+src\ai_model_testbench\config.py           34      6     26      6    80%   36, 61, 66, 93, 96, 105
+src\ai_model_testbench\diagnostics.py      34      1     12      1    96%   53
+src\ai_model_testbench\eon.py              49      3     20      3    91%   15, 21, 25
+src\ai_model_testbench\evaluation.py       56     15      8      2    67%   46-58, 71, 74
+src\ai_model_testbench\faults.py          154      1     44      1    99%   63
+src\ai_model_testbench\io_utils.py         17      0      2      0   100%
+src\ai_model_testbench\perturb.py          23      1     14      1    95%   23
+src\ai_model_testbench\quality.py          32      2     12      2    91%   28, 46
+src\ai_model_testbench\registry.py         59     17      6      3    69%   44, 55, 62, 71-85, 95-110
+src\ai_model_testbench\report.py           25      2      2      1    89%   18-19, 21->28
+src\ai_model_testbench\resources.py        47      1      8      1    96%   51
+src\ai_model_testbench\tasks.py            30      0      6      0   100%
+src\ai_model_testbench\training.py         31     31      4      0     0%   1-36
+-----------------------------------------------------------------------------------
+TOTAL                                     779     96    206     25    87%
+Coverage HTML written to dir reports/coverage
+Coverage JSON written to file reports/coverage.json
+- Generated html report: file:///D:/1_An_NOTE_selftraining/AI_Model_TestBench/reports/eon.html -
+131 passed in 15.26s

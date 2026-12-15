@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "--results",
+    "experiments/p0/raw_results/isolated-2.json",
+    "tests/model",
+    "-m",
+    "smoke or accuracy or parity or robustness",
+    "--isolated"
+  ],
+  "wall_s": 7.460973099980038,
+  "code": 0
+}

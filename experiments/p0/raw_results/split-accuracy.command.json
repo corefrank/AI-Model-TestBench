@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "--results",
+    "experiments/p0/raw_results/split-accuracy.json",
+    "tests/model",
+    "-m",
+    "accuracy"
+  ],
+  "wall_s": 4.278792599972803,
+  "code": 0
+}
