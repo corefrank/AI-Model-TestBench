@@ -1,0 +1,18 @@
+[
+  "python",
+  "-m",
+  "pytest",
+  "-q",
+  "--config",
+  "configs/eon.yaml",
+  "--results",
+  "reports\\results.json",
+  "--html=reports\\eon.html",
+  "--self-contained-html",
+  "--junitxml=reports\\eon.xml",
+  "--cov=ai_model_testbench",
+  "--cov-branch",
+  "--cov-report=html:reports\\coverage",
+  "--cov-report=json:reports\\coverage.json",
+  "--cov-report=term"
+]

@@ -1,0 +1,46 @@
+python scripts/download_data.py
+data\EON1-Cell-U.csv b6b4a0ae80ba38332b3ce5f7438b1087b3b0076a7ed2bd637cd4b5a53b218923
+python -m pytest -q --config configs/eon.yaml --results reports\results.json --html=reports\eon.html --self-contained-html --junitxml=reports\eon.xml --cov=ai_model_testbench --cov-branch --cov-report=html:reports\coverage --cov-report=json:reports\coverage.json --cov-report=term
+........................................................................ [ 50%]
+......................................................................   [100%]
+============================== warnings summary ===============================
+tests/integration/test_release.py::test_release_guard
+  D:\1_An_NOTE_selftraining\AI_Model_TestBench\src\ai_model_testbench\registry.py:98: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter will be the default. To switch now, set dynamo=True in torch.onnx.export. This new exporter supports features like exporting LLMs with DynamicCache. We encourage you to try it and share feedback to help improve the experience. Learn more about the new export logic: https://pytorch.org/docs/stable/onnx_dynamo.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html.
+    torch.onnx.export(
+
+tests/integration/test_release.py::test_release_guard
+  D:\1_An_NOTE_selftraining\AI_Model_TestBench\.venv\Lib\site-packages\torch\onnx\utils.py:179: DeprecationWarning: The feature will be removed. Please remove usage of this function
+    setup_onnx_logging(verbose) as log_ctx,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: D:\1_An_NOTE_selftraining\AI_Model_TestBench\reports\eon.xml -
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.16-final-0 _______________
+
+Name                                    Stmts   Miss Branch BrPart  Cover
+-------------------------------------------------------------------------
+src\ai_model_testbench\__init__.py          0      0      0      0   100%
+src\ai_model_testbench\backends.py         92      3     30      3    95%
+src\ai_model_testbench\benchmark.py        33      0      2      0   100%
+src\ai_model_testbench\cache.py            46      3      8      0    94%
+src\ai_model_testbench\cli.py               9      0      0      0   100%
+src\ai_model_testbench\compare.py           8      0      2      0   100%
+src\ai_model_testbench\config.py           34      1     26      1    97%
+src\ai_model_testbench\diagnostics.py      34      1     12      1    96%
+src\ai_model_testbench\eon.py              49      0     20      0   100%
+src\ai_model_testbench\evaluation.py       56      2      8      2    94%
+src\ai_model_testbench\faults.py          154      1     44      1    99%
+src\ai_model_testbench\io_utils.py         17      0      2      0   100%
+src\ai_model_testbench\perturb.py          23      1     14      1    95%
+src\ai_model_testbench\quality.py          32      1     12      1    95%
+src\ai_model_testbench\registry.py         59      1      6      1    97%
+src\ai_model_testbench\report.py           25      2      2      1    89%
+src\ai_model_testbench\resources.py        47      1      8      1    96%
+src\ai_model_testbench\tasks.py            30      0      6      0   100%
+src\ai_model_testbench\training.py         31      0      4      0   100%
+-------------------------------------------------------------------------
+TOTAL                                     779     17    206     13    97%
+Coverage HTML written to dir reports\coverage
+Coverage JSON written to file reports\coverage.json
+- Generated html report: file:///D:/1_An_NOTE_selftraining/AI_Model_TestBench/reports/eon.html -
+142 passed, 2 warnings in 36.03s

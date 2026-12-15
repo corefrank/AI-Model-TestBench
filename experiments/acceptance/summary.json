@@ -1,0 +1,20 @@
+{
+  "statuses": {
+    "PASS": 142,
+    "FAIL": 0,
+    "SKIP": 0,
+    "ERROR": 0,
+    "XFAIL": 0,
+    "XPASS": 0
+  },
+  "groups": {
+    "faults": 40,
+    "integration": 7,
+    "model": 64,
+    "unit": 31
+  },
+  "parametrized": 127,
+  "lines": 0.9781771501925546,
+  "branches": 0.9368932038834952,
+  "commit": "bbce1160d5d1261d99bbceb7f7bbddafc35888c8"
+}
