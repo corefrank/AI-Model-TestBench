@@ -5,3 +5,7 @@
 - 直接复用的上游项目代码与改写上游源码文件均为零。原项目在 .research/mini 独立运行。训练和测试使用 PyTorch、ORT、NumPy、Pandas、scikit-learn、pytest 等已安装库。EON 是外部合成数据。出处见 source_review.md 与根目录 THIRD_PARTY_NOTICES.md。
 - 重新设计包括后端协议、命名张量、上下文管理、pytest 矩阵和双层比较。新增时序任务、遮挡式自编码器、缓存失效与计数、故障注入、诊断复现、等价性校验、证据导出。与 B0 不同任务，不将两者的延迟或精度直接比较。
 - 建议个人复核时独立追踪一次 F11，修改临时配置构造一个未见的失败案例；手算 TP/FP/FN、复现实验，解释冷启动与稳态的不同。完成前勿将代码或指标表述为个人独立成果。未证明团队经验、生产部署、硬件上线或人为排障提效。
+
+## P1 增补
+
+以上零上游复制仅指 ericsson-p0。视觉扩展 src/testbench_vision/nano 中来自 Megvii 的网络模块与改造范围见 THIRD_PARTY_NOTICES.md。官方作者贡献预训练权重、网络和参考后处理。Codex 负责集成、精简、验证、固定抽样、扰动和计时。pycocotools 直接用作评估库。

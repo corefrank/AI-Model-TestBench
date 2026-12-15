@@ -23,3 +23,9 @@ tests/test_backends.py 覆盖 ORT shape 和无效后端，test_smoke 依赖导�
 ## [Ericsson Research EON](https://github.com/EricssonResearch/eon/tree/f8a8b418ed45ff13d7ea9e0793e1bc98da3a8a5c)
 
 f8a8b418ed45ff13d7ea9e0793e1bc98da3a8a5c。README、LICENSE、EON1-Cell-U.csv。实读 8544×21，Timestamp + A–J 各一列值和一列 Anomaly_X。合成 KPI，15 分钟/点，0 正常，+1 偏高，−1 偏低，异常连续至少四点。2023-02 官方正常训练期 2688 点，03 验证与 04 测试生成时共享子序列，完全排除 03。仅选字母首项 A 作单变量示范。未验证运营商生产泛化。许可冲突见 notices。
+
+## [YOLOX](https://github.com/Megvii-BaseDetection/YOLOX/tree/6ddff4824372906469a7fae2dc3206c7aa4bbaee) · Apache-2.0 · 2026-12-15
+
+提交 6ddff4824372906469a7fae2dc3206c7aa4bbaee。demo/ONNXRuntime/onnx_inference.py 调 yolox/data/data_augment.py::preproc 做 BGR 等比缩放、左上对齐、填充 114、CHW FP32，再调用 session.run。yolox/utils/demo_utils.py::demo_postprocess 解码三个尺度，原 demo 使用 objectness × 类别概率、还原 xyxy、multiclass_nms。默认 640 是通用 demo 设置，exps/default/yolox_nano.py 明确用 416、depth 0.33、width 0.25 和 depthwise，BN eps=1e-3。
+
+检查 yolox/models 的 yolox.py、yolo_head.py、yolo_pafpn.py、darknet.py、network_blocks.py。直接适配后三个模块，缩减为推理所需网络，按官方推理分支重写无损失函数的 head。使用官方 release 0.1.1rc0 的 yolox_nano.pth，记录下载时 SHA 并 weights_only 严格加载。上游发布 API 无独立摘要，首次信任基于官方 HTTPS，后续固定哈希。PyTorch→ONNX checker 和双端测试见 experiments/vision。未直接跑上游可视化脚本。未验证与上游完整 COCO 报告相同。Windows 的 Android Java 文件大小写冲突不影响 Python 模块。

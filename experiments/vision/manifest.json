@@ -1,0 +1,29 @@
+{
+  "model": "yolox-nano",
+  "version": "0.1.1rc0",
+  "dataset": "COCO-val2017-first20",
+  "inputs": {
+    "images": {
+      "shape": [
+        1,
+        3,
+        416,
+        416
+      ],
+      "dtype": "float32"
+    }
+  },
+  "outputs": {
+    "predictions": {
+      "shape": [
+        1,
+        3549,
+        85
+      ],
+      "dtype": "float32"
+    }
+  },
+  "torch": "cd28f55fbbc1829f99d9ac9b38a16d259a22889739c8728ea877610201feff7b",
+  "onnx": "fd158f6c3b2a55dfa173b897fe49e052af7a9ef182de63663753a489c826e80d",
+  "annotations": "e8c7f7908f1d7278341fae127d0da654f102f11bd7b21d8aeefa635b8c810b6f"
+}

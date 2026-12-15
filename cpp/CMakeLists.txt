@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.20)
+project(eon_runner LANGUAGES CXX)
+set(ORT_ROOT "" CACHE PATH "Extracted ONNX Runtime SDK")
+find_library(ORT_LIB NAMES onnxruntime PATHS "${ORT_ROOT}/lib" NO_DEFAULT_PATH REQUIRED)
+add_executable(eon_runner main.cpp)
+target_compile_features(eon_runner PRIVATE cxx_std_17)
+target_include_directories(eon_runner PRIVATE "${ORT_ROOT}/include")
+target_link_libraries(eon_runner PRIVATE "${ORT_LIB}")
+if(WIN32)
+    add_custom_command(TARGET eon_runner POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ORT_ROOT}/lib/onnxruntime.dll" "$<TARGET_FILE_DIR:eon_runner>")
+endif()

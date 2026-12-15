@@ -1,0 +1,14 @@
+*
+!pyproject.toml
+!LICENSE
+!src/
+!src/**
+!configs/
+!configs/**
+!scripts/
+!scripts/**
+!conftest.py
+!tests/
+!tests/**
+**/__pycache__/
+**/*.egg-info/

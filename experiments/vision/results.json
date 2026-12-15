@@ -1,0 +1,2216 @@
+{
+  "summary": {
+    "PASS": 14,
+    "FAIL": 0,
+    "SKIP": 0,
+    "ERROR": 0,
+    "XFAIL": 0,
+    "XPASS": 0
+  },
+  "counters": {},
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel(R) Core(TM) i7-14700HX",
+    "python": "3.12.16",
+    "torch": "2.8.0+cpu",
+    "ort": "1.23.2",
+    "providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "commit": "fc203065b61e07dbd4a9195492fe0bcf58dab0b4",
+    "device": "cpu",
+    "precision": "fp32",
+    "gpu_used": false
+  },
+  "configuration": {
+    "task": "detection",
+    "model": "yolox-nano",
+    "version": "0.1.1rc0",
+    "device": "cpu",
+    "dataset": "COCO-val2017-first20",
+    "backends": [
+      "torch",
+      "ort"
+    ],
+    "benchmark": {
+      "warmup": 5,
+      "iterations": 30,
+      "repeats": 3,
+      "threads": [
+        1
+      ]
+    },
+    "policy": {
+      "score": 0.1,
+      "nms": 0.45,
+      "atol": 0.001,
+      "rtol": 0.001,
+      "map_delta": 0.005
+    },
+    "perturbations": {
+      "blur": [
+        7
+      ],
+      "brightness": [
+        0.6
+      ],
+      "noise": [
+        15
+      ],
+      "resolution": [
+        0.5
+      ]
+    },
+    "seed": 791136
+  },
+  "elapsed_s": 29.012556899979245,
+  "peak_rss_mb": 549.34375,
+  "tests": [
+    {
+      "test_id": "vision_tests/test_detection.py::test_decode",
+      "category": "smoke",
+      "group": "vision_tests",
+      "requirement": "R03",
+      "model": "yolox-nano",
+      "version": "0.1.1rc0",
+      "backend": null,
+      "data_version": "COCO-val2017-first20",
+      "config_sha": "bdd6b009a5133bbe983edfff5a7eb64ceea26ffe3acbecd52536480cd3ddab48",
+      "expected": "test_decode",
+      "actual": {},
+      "thresholds": {
+        "score": 0.1,
+        "nms": 0.45,
+        "atol": 0.001,
+        "rtol": 0.001,
+        "map_delta": 0.005
+      },
+      "status": "PASS",
+      "seconds": 6.050519800046459,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": false,
+      "reproduce": "python -m pytest --config \"configs/yolox.yaml\" \"vision_tests/test_detection.py::test_decode\""
+    },
+    {
+      "test_id": "vision_tests/test_detection.py::test_coco[torch]",
+      "category": "accuracy",
+      "group": "vision_tests",
+      "requirement": "R03",
+      "model": "yolox-nano",
+      "version": "0.1.1rc0",
+      "backend": "torch",
+      "data_version": "COCO-val2017-first20",
+      "config_sha": "bdd6b009a5133bbe983edfff5a7eb64ceea26ffe3acbecd52536480cd3ddab48",
+      "expected": "test_coco[torch]",
+      "actual": {
+        "map": 0.3718179598259181,
+        "ap50": 0.5800280913543387,
+        "precision50": 0.5570469798657718,
+        "recall50": 0.5845070422535211,
+        "images": 20,
+        "gt": 142,
+        "detections": 173
+      },
+      "thresholds": {
+        "score": 0.1,
+        "nms": 0.45,
+        "atol": 0.001,
+        "rtol": 0.001,
+        "map_delta": 0.005
+      },
+      "status": "PASS",
+      "seconds": 0.0015235000173561275,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": true,
+      "reproduce": "python -m pytest --config \"configs/yolox.yaml\" \"vision_tests/test_detection.py::test_coco[torch]\""
+    },
+    {
+      "test_id": "vision_tests/test_detection.py::test_coco[ort]",
+      "category": "accuracy",
+      "group": "vision_tests",
+      "requirement": "R03",
+      "model": "yolox-nano",
+      "version": "0.1.1rc0",
+      "backend": "ort",
+      "data_version": "COCO-val2017-first20",
+      "config_sha": "bdd6b009a5133bbe983edfff5a7eb64ceea26ffe3acbecd52536480cd3ddab48",
+      "expected": "test_coco[ort]",
+      "actual": {
+        "map": 0.3718179598259181,
+        "ap50": 0.5800280913543387,
+        "precision50": 0.5570469798657718,
+        "recall50": 0.5845070422535211,
+        "images": 20,
+        "gt": 142,
+        "detections": 173
+      },
+      "thresholds": {
+        "score": 0.1,
+        "nms": 0.45,
+        "atol": 0.001,
+        "rtol": 0.001,
+        "map_delta": 0.005
+      },
+      "status": "PASS",
+      "seconds": 0.0008799000643193722,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": true,
+      "reproduce": "python -m pytest --config \"configs/yolox.yaml\" \"vision_tests/test_detection.py::test_coco[ort]\""
+    },
+    {
+      "test_id": "vision_tests/test_detection.py::test_parity[torch-to-ort]",
+      "category": "parity",
+      "group": "vision_tests",
+      "requirement": "R04",
+      "model": "yolox-nano",
+      "version": "0.1.1rc0",
+      "backend": [
+        "torch",
+        "ort"
+      ],
+      "data_version": "COCO-val2017-first20",
+      "config_sha": "bdd6b009a5133bbe983edfff5a7eb64ceea26ffe3acbecd52536480cd3ddab48",
+      "expected": "test_parity[torch-to-ort]",
+      "actual": {
+        "ids": [
+          139,
+          285,
+          632,
+          724,
+          776,
+          785,
+          802,
+          872,
+          885,
+          1000,
+          1268,
+          1296,
+          1353,
+          1425,
+          1490,
+          1503,
+          1532,
+          1584,
+          1675,
+          1761
+        ],
+        "errors": [
+          {
+            "max_abs": 0.00010335445404052734,
+            "mean_abs": 1.6943111802447675e-07,
+            "max_relative": 0.009427160955965519,
+            "allclose": true
+          },
+          {
+            "max_abs": 6.181001663208008e-05,
+            "mean_abs": 1.0711052311762614e-07,
+            "max_relative": 0.0035400353372097015,
+            "allclose": true
+          },
+          {
+            "max_abs": 0.0001977980136871338,
+            "mean_abs": 1.4242743873182917e-07,
+            "max_relative": 0.007323726080358028,
+            "allclose": true
+          },
+          {
+            "max_abs": 9.691715240478516e-05,
+            "mean_abs": 1.6338901787094073e-07,
+            "max_relative": 0.011850112117826939,
+            "allclose": true
+          },
+          {
+            "max_abs": 9.775161743164062e-05,
+            "mean_abs": 1.6106945111005189e-07,
+            "max_relative": 0.00989437010139227,
+            "allclose": true
+          },
+          {
+            "max_abs": 7.081031799316406e-05,
+            "mean_abs": 2.0218618601575145e-07,
+            "max_relative": 0.00637769652530551,
+            "allclose": true
+          },
+          {
+            "max_abs": 6.753206253051758e-05,
+            "mean_abs": 1.851309718858829e-07,
+            "max_relative": 0.007180469110608101,
+            "allclose": true
+          },
+          {
+            "max_abs": 3.8504600524902344e-05,
+            "mean_abs": 1.2614027866675315e-07,
+            "max_relative": 0.006927827373147011,
+            "allclose": true
+          },
+          {
+            "max_abs": 0.00013816356658935547,
+            "mean_abs": 1.8425966175072972e-07,
+            "max_relative": 0.01046061422675848,
+            "allclose": true
+          },
+          {
+            "max_abs": 8.58306884765625e-05,
+            "mean_abs": 1.4284339044934313e-07,
+            "max_relative": 0.0164070725440979,
+            "allclose": true
+          },
+          {
+            "max_abs": 0.00020825862884521484,
+            "mean_abs": 1.8914309407591645e-07,
+            "max_relative": 0.008225440979003906,
+            "allclose": true
+          },
+          {
+            "max_abs": 7.49826431274414e-05,
+            "mean_abs": 1.5144787823828665e-07,
+            "max_relative": 0.0060796733014285564,
+            "allclose": true
+          },
+          {
+            "max_abs": 6.848573684692383e-05,
+            "mean_abs": 1.7235109339708288e-07,
+            "max_relative": 0.004738569259643555,
+            "allclose": true
+          },
+          {
+            "max_abs": 0.0001385807991027832,
+            "mean_abs": 1.750527758304088e-07,
+            "max_relative": 0.026578878983855247,
+            "allclose": true
+          },
+          {
+            "max_abs": 9.179115295410156e-05,
+            "mean_abs": 2.2637762242538884e-07,
+            "max_relative": 0.027120111510157585,
+            "allclose": true
+          },
+          {
+            "max_abs": 0.00011551380157470703,
+            "mean_abs": 1.4364739797656512e-07,
+            "max_relative": 0.003148828400298953,
+            "allclose": true
+          },
+          {
+            "max_abs": 9.134411811828613e-05,
+            "mean_abs": 1.5584774359922449e-07,
+            "max_relative": 0.02364613488316536,
+            "allclose": true
+          },
+          {
+            "max_abs": 4.565715789794922e-05,
+            "mean_abs": 1.0846724052271384e-07,
+            "max_relative": 0.004564834758639336,
+            "allclose": true
+          },
+          {
+            "max_abs": 8.285045623779297e-05,
+            "mean_abs": 1.6733243057842628e-07,
+            "max_relative": 0.014543532393872738,
+            "allclose": true
+          },
+          {
+            "max_abs": 0.00011283159255981445,
+            "mean_abs": 2.899832338698616e-07,
+            "max_relative": 0.01521745603531599,
+            "allclose": true
+          }
+        ],
+        "delta": 0.0
+      },
+      "thresholds": {
+        "score": 0.1,
+        "nms": 0.45,
+        "atol": 0.001,
+        "rtol": 0.001,
+        "map_delta": 0.005
+      },
+      "status": "PASS",
+      "seconds": 0.0013139999937266111,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": true,
+      "reproduce": "python -m pytest --config \"configs/yolox.yaml\" \"vision_tests/test_detection.py::test_parity[torch-to-ort]\""
+    },
+    {
+      "test_id": "vision_tests/test_detection.py::test_robustness[torch-blur-7]",
+      "category": "robustness",
+      "group": "vision_tests",
+      "requirement": "R03",
+      "model": "yolox-nano",
+      "version": "0.1.1rc0",
+      "backend": "torch",
+      "data_version": "COCO-val2017-first20",
+      "config_sha": "bdd6b009a5133bbe983edfff5a7eb64ceea26ffe3acbecd52536480cd3ddab48",
+      "expected": "test_robustness[torch-blur-7]",
+      "actual": {
+        "kind": "blur",
+        "strength": 7,
+        "clean": {
+          "map": 0.3718179598259181,
+          "ap50": 0.5800280913543387,
+          "precision50": 0.5570469798657718,
+          "recall50": 0.5845070422535211,
+          "images": 20,
+          "gt": 142,
+          "detections": 173
+        },
+        "changed": {
+          "map": 0.33124233497515376,
+          "ap50": 0.5395371909183336,
+          "precision50": 0.6349206349206349,
+          "recall50": 0.5633802816901409,
+          "images": 20,
+          "gt": 142,
+          "detections": 147
+        },
+        "drop": 0.040575624850764325
+      },
+      "thresholds": {
+        "score": 0.1,
+        "nms": 0.45,
+        "atol": 0.001,
+        "rtol": 0.001,
+        "map_delta": 0.005
+      },
+      "status": "PASS",
+      "seconds": 2.8725780000095256,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": true,
+      "reproduce": "python -m pytest --config \"configs/yolox.yaml\" \"vision_tests/test_detection.py::test_robustness[torch-blur-7]\""
+    },
+    {
+      "test_id": "vision_tests/test_detection.py::test_robustness[torch-brightness-0.6]",
+      "category": "robustness",
+      "group": "vision_tests",
+      "requirement": "R03",
+      "model": "yolox-nano",
+      "version": "0.1.1rc0",
+      "backend": "torch",
+      "data_version": "COCO-val2017-first20",
+      "config_sha": "bdd6b009a5133bbe983edfff5a7eb64ceea26ffe3acbecd52536480cd3ddab48",
+      "expected": "test_robustness[torch-brightness-0.6]",
+      "actual": {
+        "kind": "brightness",
+        "strength": 0.6,
+        "clean": {
+          "map": 0.3718179598259181,
+          "ap50": 0.5800280913543387,
+          "precision50": 0.5570469798657718,
+          "recall50": 0.5845070422535211,
+          "images": 20,
+          "gt": 142,
+          "detections": 173
+        },
+        "changed": {
+          "map": 0.38827605303878593,
+          "ap50": 0.5734884393198891,
+          "precision50": 0.5507246376811594,
+          "recall50": 0.5352112676056338,
+          "images": 20,
+          "gt": 142,
+          "detections": 162
+        },
+        "drop": -0.01645809321286784
+      },
+      "thresholds": {
+        "score": 0.1,
+        "nms": 0.45,
+        "atol": 0.001,
+        "rtol": 0.001,
+        "map_delta": 0.005
+      },
+      "status": "PASS",
+      "seconds": 3.5688320999615826,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": true,
+      "reproduce": "python -m pytest --config \"configs/yolox.yaml\" \"vision_tests/test_detection.py::test_robustness[torch-brightness-0.6]\""
+    },
+    {
+      "test_id": "vision_tests/test_detection.py::test_robustness[torch-noise-15]",
+      "category": "robustness",
+      "group": "vision_tests",
+      "requirement": "R03",
+      "model": "yolox-nano",
+      "version": "0.1.1rc0",
+      "backend": "torch",
+      "data_version": "COCO-val2017-first20",
+      "config_sha": "bdd6b009a5133bbe983edfff5a7eb64ceea26ffe3acbecd52536480cd3ddab48",
+      "expected": "test_robustness[torch-noise-15]",
+      "actual": {
+        "kind": "noise",
+        "strength": 15,
+        "clean": {
+          "map": 0.3718179598259181,
+          "ap50": 0.5800280913543387,
+          "precision50": 0.5570469798657718,
+          "recall50": 0.5845070422535211,
+          "images": 20,
+          "gt": 142,
+          "detections": 173
+        },
+        "changed": {
+          "map": 0.3579549544463335,
+          "ap50": 0.5024248782620443,
+          "precision50": 0.6181818181818182,
+          "recall50": 0.4788732394366197,
+          "images": 20,
+          "gt": 142,
+          "detections": 136
+        },
+        "drop": 0.01386300537958457
+      },
+      "thresholds": {
+        "score": 0.1,
+        "nms": 0.45,
+        "atol": 0.001,
+        "rtol": 0.001,
+        "map_delta": 0.005
+      },
+      "status": "PASS",
+      "seconds": 3.8261243000160903,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": true,
+      "reproduce": "python -m pytest --config \"configs/yolox.yaml\" \"vision_tests/test_detection.py::test_robustness[torch-noise-15]\""
+    },
+    {
+      "test_id": "vision_tests/test_detection.py::test_robustness[torch-resolution-0.5]",
+      "category": "robustness",
+      "group": "vision_tests",
+      "requirement": "R03",
+      "model": "yolox-nano",
+      "version": "0.1.1rc0",
+      "backend": "torch",
+      "data_version": "COCO-val2017-first20",
+      "config_sha": "bdd6b009a5133bbe983edfff5a7eb64ceea26ffe3acbecd52536480cd3ddab48",
+      "expected": "test_robustness[torch-resolution-0.5]",
+      "actual": {
+        "kind": "resolution",
+        "strength": 0.5,
+        "clean": {
+          "map": 0.3718179598259181,
+          "ap50": 0.5800280913543387,
+          "precision50": 0.5570469798657718,
+          "recall50": 0.5845070422535211,
+          "images": 20,
+          "gt": 142,
+          "detections": 173
+        },
+        "changed": {
+          "map": 0.3429594171039998,
+          "ap50": 0.5256204973561444,
+          "precision50": 0.5539568345323741,
+          "recall50": 0.5422535211267606,
+          "images": 20,
+          "gt": 142,
+          "detections": 163
+        },
+        "drop": 0.02885854272191829
+      },
+      "thresholds": {
+        "score": 0.1,
+        "nms": 0.45,
+        "atol": 0.001,
+        "rtol": 0.001,
+        "map_delta": 0.005
+      },
+      "status": "PASS",
+      "seconds": 2.900075400073547,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": true,
+      "reproduce": "python -m pytest --config \"configs/yolox.yaml\" \"vision_tests/test_detection.py::test_robustness[torch-resolution-0.5]\""
+    },
+    {
+      "test_id": "vision_tests/test_detection.py::test_robustness[ort-blur-7]",
+      "category": "robustness",
+      "group": "vision_tests",
+      "requirement": "R03",
+      "model": "yolox-nano",
+      "version": "0.1.1rc0",
+      "backend": "ort",
+      "data_version": "COCO-val2017-first20",
+      "config_sha": "bdd6b009a5133bbe983edfff5a7eb64ceea26ffe3acbecd52536480cd3ddab48",
+      "expected": "test_robustness[ort-blur-7]",
+      "actual": {
+        "kind": "blur",
+        "strength": 7,
+        "clean": {
+          "map": 0.3718179598259181,
+          "ap50": 0.5800280913543387,
+          "precision50": 0.5570469798657718,
+          "recall50": 0.5845070422535211,
+          "images": 20,
+          "gt": 142,
+          "detections": 173
+        },
+        "changed": {
+          "map": 0.33124233497515376,
+          "ap50": 0.5395371909183336,
+          "precision50": 0.6349206349206349,
+          "recall50": 0.5633802816901409,
+          "images": 20,
+          "gt": 142,
+          "detections": 147
+        },
+        "drop": 0.040575624850764325
+      },
+      "thresholds": {
+        "score": 0.1,
+        "nms": 0.45,
+        "atol": 0.001,
+        "rtol": 0.001,
+        "map_delta": 0.005
+      },
+      "status": "PASS",
+      "seconds": 0.7937355000176467,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": true,
+      "reproduce": "python -m pytest --config \"configs/yolox.yaml\" \"vision_tests/test_detection.py::test_robustness[ort-blur-7]\""
+    },
+    {
+      "test_id": "vision_tests/test_detection.py::test_robustness[ort-brightness-0.6]",
+      "category": "robustness",
+      "group": "vision_tests",
+      "requirement": "R03",
+      "model": "yolox-nano",
+      "version": "0.1.1rc0",
+      "backend": "ort",
+      "data_version": "COCO-val2017-first20",
+      "config_sha": "bdd6b009a5133bbe983edfff5a7eb64ceea26ffe3acbecd52536480cd3ddab48",
+      "expected": "test_robustness[ort-brightness-0.6]",
+      "actual": {
+        "kind": "brightness",
+        "strength": 0.6,
+        "clean": {
+          "map": 0.3718179598259181,
+          "ap50": 0.5800280913543387,
+          "precision50": 0.5570469798657718,
+          "recall50": 0.5845070422535211,
+          "images": 20,
+          "gt": 142,
+          "detections": 173
+        },
+        "changed": {
+          "map": 0.38827605303878593,
+          "ap50": 0.5734884393198891,
+          "precision50": 0.5507246376811594,
+          "recall50": 0.5352112676056338,
+          "images": 20,
+          "gt": 142,
+          "detections": 162
+        },
+        "drop": -0.01645809321286784
+      },
+      "thresholds": {
+        "score": 0.1,
+        "nms": 0.45,
+        "atol": 0.001,
+        "rtol": 0.001,
+        "map_delta": 0.005
+      },
+      "status": "PASS",
+      "seconds": 0.5072895999765024,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": true,
+      "reproduce": "python -m pytest --config \"configs/yolox.yaml\" \"vision_tests/test_detection.py::test_robustness[ort-brightness-0.6]\""
+    },
+    {
+      "test_id": "vision_tests/test_detection.py::test_robustness[ort-noise-15]",
+      "category": "robustness",
+      "group": "vision_tests",
+      "requirement": "R03",
+      "model": "yolox-nano",
+      "version": "0.1.1rc0",
+      "backend": "ort",
+      "data_version": "COCO-val2017-first20",
+      "config_sha": "bdd6b009a5133bbe983edfff5a7eb64ceea26ffe3acbecd52536480cd3ddab48",
+      "expected": "test_robustness[ort-noise-15]",
+      "actual": {
+        "kind": "noise",
+        "strength": 15,
+        "clean": {
+          "map": 0.3718179598259181,
+          "ap50": 0.5800280913543387,
+          "precision50": 0.5570469798657718,
+          "recall50": 0.5845070422535211,
+          "images": 20,
+          "gt": 142,
+          "detections": 173
+        },
+        "changed": {
+          "map": 0.3579549544463335,
+          "ap50": 0.5024248782620443,
+          "precision50": 0.6181818181818182,
+          "recall50": 0.4788732394366197,
+          "images": 20,
+          "gt": 142,
+          "detections": 136
+        },
+        "drop": 0.01386300537958457
+      },
+      "thresholds": {
+        "score": 0.1,
+        "nms": 0.45,
+        "atol": 0.001,
+        "rtol": 0.001,
+        "map_delta": 0.005
+      },
+      "status": "PASS",
+      "seconds": 0.7735732999863103,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": true,
+      "reproduce": "python -m pytest --config \"configs/yolox.yaml\" \"vision_tests/test_detection.py::test_robustness[ort-noise-15]\""
+    },
+    {
+      "test_id": "vision_tests/test_detection.py::test_robustness[ort-resolution-0.5]",
+      "category": "robustness",
+      "group": "vision_tests",
+      "requirement": "R03",
+      "model": "yolox-nano",
+      "version": "0.1.1rc0",
+      "backend": "ort",
+      "data_version": "COCO-val2017-first20",
+      "config_sha": "bdd6b009a5133bbe983edfff5a7eb64ceea26ffe3acbecd52536480cd3ddab48",
+      "expected": "test_robustness[ort-resolution-0.5]",
+      "actual": {
+        "kind": "resolution",
+        "strength": 0.5,
+        "clean": {
+          "map": 0.3718179598259181,
+          "ap50": 0.5800280913543387,
+          "precision50": 0.5570469798657718,
+          "recall50": 0.5845070422535211,
+          "images": 20,
+          "gt": 142,
+          "detections": 173
+        },
+        "changed": {
+          "map": 0.3429594171039998,
+          "ap50": 0.5256204973561444,
+          "precision50": 0.5539568345323741,
+          "recall50": 0.5422535211267606,
+          "images": 20,
+          "gt": 142,
+          "detections": 163
+        },
+        "drop": 0.02885854272191829
+      },
+      "thresholds": {
+        "score": 0.1,
+        "nms": 0.45,
+        "atol": 0.001,
+        "rtol": 0.001,
+        "map_delta": 0.005
+      },
+      "status": "PASS",
+      "seconds": 0.48392720002448186,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": true,
+      "reproduce": "python -m pytest --config \"configs/yolox.yaml\" \"vision_tests/test_detection.py::test_robustness[ort-resolution-0.5]\""
+    },
+    {
+      "test_id": "vision_tests/test_detection.py::test_performance[torch]",
+      "category": "performance",
+      "group": "vision_tests",
+      "requirement": "R04",
+      "model": "yolox-nano",
+      "version": "0.1.1rc0",
+      "backend": "torch",
+      "data_version": "COCO-val2017-first20",
+      "config_sha": "bdd6b009a5133bbe983edfff5a7eb64ceea26ffe3acbecd52536480cd3ddab48",
+      "expected": "test_performance[torch]",
+      "actual": {
+        "runs": [
+          {
+            "provider": "torch.cpu",
+            "threads": 1,
+            "device": "cpu",
+            "batch": 1,
+            "inputs": {
+              "images": {
+                "shape": [
+                  1,
+                  3,
+                  416,
+                  416
+                ],
+                "dtype": "float32"
+              }
+            },
+            "precision": "fp32",
+            "warmup": 5,
+            "iterations": 30,
+            "load_ms": 77.8043,
+            "cold_ms": 117.1898,
+            "warmup_ms": 182.5704,
+            "rss_mb": 524.47265625,
+            "delta_mb": 27.2890625,
+            "latency_ms": {
+              "pre": {
+                "p50": 0.8195,
+                "p95": 0.902875,
+                "p99": 1.3816650000000006,
+                "mean": 0.8474799999999999
+              },
+              "core": {
+                "p50": 36.4769,
+                "p95": 39.520405,
+                "p99": 39.79535,
+                "mean": 36.55529666666667
+              },
+              "post": {
+                "p50": 0.5752999999999999,
+                "p95": 0.8028999999999998,
+                "p99": 1.0947820000000004,
+                "mean": 0.6154799999999999
+              },
+              "e2e": {
+                "p50": 37.9066,
+                "p95": 41.03047,
+                "p99": 41.243819,
+                "mean": 38.018256666666666
+              }
+            },
+            "throughput": 26.303152424050307,
+            "raw_ms": [
+              [
+                0.8654,
+                39.8229,
+                0.5755,
+                41.2638
+              ],
+              [
+                0.8229,
+                39.7279,
+                0.6441,
+                41.1949
+              ],
+              [
+                0.8161,
+                36.5401,
+                0.5647,
+                37.9209
+              ],
+              [
+                0.8539,
+                34.9694,
+                0.5632,
+                36.3865
+              ],
+              [
+                0.7914,
+                36.4016,
+                0.6326,
+                37.8256
+              ],
+              [
+                0.7536,
+                37.2648,
+                0.5623,
+                38.5807
+              ],
+              [
+                0.7828,
+                36.1866,
+                0.5619,
+                37.5313
+              ],
+              [
+                0.8331,
+                36.9097,
+                0.6008,
+                38.3436
+              ],
+              [
+                0.9004,
+                36.1171,
+                0.5485,
+                37.566
+              ],
+              [
+                0.7939,
+                35.633,
+                0.7622,
+                37.1891
+              ],
+              [
+                0.9049,
+                36.3453,
+                0.5757,
+                37.8259
+              ],
+              [
+                0.7763,
+                33.4193,
+                0.5495,
+                34.7451
+              ],
+              [
+                0.7701,
+                37.1848,
+                0.5472,
+                38.5021
+              ],
+              [
+                0.7753,
+                35.2152,
+                0.5751,
+                36.5656
+              ],
+              [
+                0.7855,
+                36.2094,
+                0.5358,
+                37.5307
+              ],
+              [
+                0.8459,
+                36.6175,
+                1.2004,
+                38.6638
+              ],
+              [
+                1.5764,
+                38.5303,
+                0.7228,
+                40.8295
+              ],
+              [
+                0.8102,
+                33.5245,
+                0.5595,
+                34.8942
+              ],
+              [
+                0.7823,
+                35.9263,
+                0.5382,
+                37.2468
+              ],
+              [
+                0.8436,
+                37.9542,
+                0.5731,
+                39.3709
+              ],
+              [
+                0.8303,
+                36.7875,
+                0.6109,
+                38.2287
+              ],
+              [
+                0.8421,
+                37.3073,
+                0.8362,
+                38.9856
+              ],
+              [
+                0.8776,
+                36.6745,
+                0.5632,
+                38.1153
+              ],
+              [
+                0.8931,
+                36.4137,
+                0.5855,
+                37.8923
+              ],
+              [
+                0.8104,
+                39.2668,
+                0.5495,
+                40.6267
+              ],
+              [
+                0.8142,
+                34.1234,
+                0.5756,
+                35.5132
+              ],
+              [
+                0.7912,
+                36.0477,
+                0.5827,
+                37.4216
+              ],
+              [
+                0.7986,
+                36.9625,
+                0.5777,
+                38.3388
+              ],
+              [
+                0.8373,
+                37.4908,
+                0.5445,
+                38.8726
+              ],
+              [
+                0.8456,
+                35.0848,
+                0.6455,
+                36.5759
+              ]
+            ]
+          },
+          {
+            "provider": "torch.cpu",
+            "threads": 1,
+            "device": "cpu",
+            "batch": 1,
+            "inputs": {
+              "images": {
+                "shape": [
+                  1,
+                  3,
+                  416,
+                  416
+                ],
+                "dtype": "float32"
+              }
+            },
+            "precision": "fp32",
+            "warmup": 5,
+            "iterations": 30,
+            "load_ms": 75.2402,
+            "cold_ms": 117.0243,
+            "warmup_ms": 178.3835,
+            "rss_mb": 526.73828125,
+            "delta_mb": 6.2109375,
+            "latency_ms": {
+              "pre": {
+                "p50": 0.8387,
+                "p95": 0.93629,
+                "p99": 0.996032,
+                "mean": 0.8421466666666667
+              },
+              "core": {
+                "p50": 36.0157,
+                "p95": 39.907065,
+                "p99": 44.312924,
+                "mean": 36.85318333333334
+              },
+              "post": {
+                "p50": 0.5951,
+                "p95": 0.7996999999999996,
+                "p99": 0.8542409999999999,
+                "mean": 0.6258033333333334
+              },
+              "e2e": {
+                "p50": 37.50255,
+                "p95": 41.568954999999995,
+                "p99": 45.834458000000005,
+                "mean": 38.321133333333336
+              }
+            },
+            "throughput": 26.095261622394602,
+            "raw_ms": [
+              [
+                0.7375,
+                34.7221,
+                0.5917,
+                36.0513
+              ],
+              [
+                0.7863,
+                35.2012,
+                0.6422,
+                36.6297
+              ],
+              [
+                0.8669,
+                36.6282,
+                0.8492,
+                38.3443
+              ],
+              [
+                0.8483,
+                46.0948,
+                0.6255,
+                47.5686
+              ],
+              [
+                0.932,
+                36.8681,
+                0.7177,
+                38.5178
+              ],
+              [
+                0.8721,
+                36.008,
+                0.7392,
+                37.6193
+              ],
+              [
+                0.8539,
+                34.8149,
+                0.6613,
+                36.3301
+              ],
+              [
+                0.9398,
+                34.6097,
+                0.6139,
+                36.1634
+              ],
+              [
+                0.8442,
+                35.2936,
+                0.5993,
+                36.7371
+              ],
+              [
+                0.8167,
+                33.8942,
+                0.5637,
+                35.2746
+              ],
+              [
+                0.8121,
+                37.0094,
+                0.5877,
+                38.4092
+              ],
+              [
+                0.9014,
+                39.9504,
+                0.6929,
+                41.5447
+              ],
+              [
+                0.8609,
+                37.3302,
+                0.5734,
+                38.7645
+              ],
+              [
+                0.8409,
+                35.9355,
+                0.5509,
+                37.3273
+              ],
+              [
+                0.7758,
+                35.4171,
+                0.5689,
+                36.7618
+              ],
+              [
+                0.7676,
+                36.0234,
+                0.5948,
+                37.3858
+              ],
+              [
+                0.8365,
+                38.6197,
+                0.587,
+                40.0432
+              ],
+              [
+                0.8784,
+                39.8541,
+                0.8563,
+                41.5888
+              ],
+              [
+                0.8609,
+                35.041,
+                0.5421,
+                36.444
+              ],
+              [
+                0.7898,
+                35.3458,
+                0.652,
+                36.7876
+              ],
+              [
+                0.8099,
+                39.5318,
+                0.5641,
+                40.9058
+              ],
+              [
+                0.7919,
+                35.7725,
+                0.6753,
+                37.2397
+              ],
+              [
+                0.8275,
+                37.9401,
+                0.5629,
+                39.3305
+              ],
+              [
+                1.019,
+                39.4851,
+                0.5852,
+                41.0893
+              ],
+              [
+                0.8138,
+                34.9577,
+                0.5564,
+                36.3279
+              ],
+              [
+                0.7917,
+                37.6237,
+                0.6238,
+                39.0392
+              ],
+              [
+                0.8301,
+                35.0426,
+                0.5954,
+                36.4681
+              ],
+              [
+                0.7921,
+                37.6237,
+                0.5614,
+                38.9772
+              ],
+              [
+                0.9191,
+                37.2508,
+                0.6888,
+                38.8587
+              ],
+              [
+                0.8473,
+                35.7061,
+                0.5511,
+                37.1045
+              ]
+            ]
+          },
+          {
+            "provider": "torch.cpu",
+            "threads": 1,
+            "device": "cpu",
+            "batch": 1,
+            "inputs": {
+              "images": {
+                "shape": [
+                  1,
+                  3,
+                  416,
+                  416
+                ],
+                "dtype": "float32"
+              }
+            },
+            "precision": "fp32",
+            "warmup": 5,
+            "iterations": 30,
+            "load_ms": 79.7224,
+            "cold_ms": 117.4875,
+            "warmup_ms": 172.3067,
+            "rss_mb": 526.78515625,
+            "delta_mb": 4.015625,
+            "latency_ms": {
+              "pre": {
+                "p50": 0.7990999999999999,
+                "p95": 1.0137699999999998,
+                "p99": 1.4017760000000006,
+                "mean": 0.8549066666666667
+              },
+              "core": {
+                "p50": 36.3198,
+                "p95": 38.70728,
+                "p99": 39.469957,
+                "mean": 36.54435333333333
+              },
+              "post": {
+                "p50": 0.56505,
+                "p95": 0.8528049999999993,
+                "p99": 0.9972820000000001,
+                "mean": 0.60307
+              },
+              "e2e": {
+                "p50": 37.8364,
+                "p95": 40.251545,
+                "p99": 40.892644,
+                "mean": 38.00233
+              }
+            },
+            "throughput": 26.31417599920847,
+            "raw_ms": [
+              [
+                0.9291,
+                36.1336,
+                0.973,
+                38.0357
+              ],
+              [
+                0.9763,
+                36.1566,
+                0.5627,
+                37.6956
+              ],
+              [
+                0.8356,
+                35.3569,
+                0.5674,
+                36.7599
+              ],
+              [
+                0.8852,
+                38.5829,
+                0.5546,
+                40.0227
+              ],
+              [
+                0.7934,
+                35.5775,
+                0.5189,
+                36.8898
+              ],
+              [
+                0.9,
+                37.3198,
+                0.573,
+                38.7928
+              ],
+              [
+                0.8326,
+                35.4602,
+                0.5992,
+                36.892
+              ],
+              [
+                0.8645,
+                38.4271,
+                0.5931,
+                39.8847
+              ],
+              [
+                0.7996,
+                34.67,
+                0.5472,
+                36.0168
+              ],
+              [
+                0.7805,
+                36.483,
+                0.5453,
+                37.8088
+              ],
+              [
+                0.7693,
+                33.7773,
+                0.534,
+                35.0806
+              ],
+              [
+                0.7817,
+                35.2173,
+                0.5963,
+                36.5953
+              ],
+              [
+                0.8505,
+                34.5428,
+                0.5267,
+                35.92
+              ],
+              [
+                0.7709,
+                37.6381,
+                0.7024,
+                39.1114
+              ],
+              [
+                0.7986,
+                39.7503,
+                0.5718,
+                41.1207
+              ],
+              [
+                0.8192,
+                38.7836,
+                0.5476,
+                40.1504
+              ],
+              [
+                0.7965,
+                36.5353,
+                0.5322,
+                37.864
+              ],
+              [
+                0.7727,
+                38.3301,
+                0.544,
+                39.6468
+              ],
+              [
+                0.7352,
+                36.8493,
+                0.517,
+                38.1015
+              ],
+              [
+                0.7501,
+                34.9502,
+                0.5399,
+                36.2402
+              ],
+              [
+                0.7503,
+                34.8856,
+                0.536,
+                36.1719
+              ],
+              [
+                0.7757,
+                35.0531,
+                0.5501,
+                36.3789
+              ],
+              [
+                0.8825,
+                37.6547,
+                0.5973,
+                39.1345
+              ],
+              [
+                0.874,
+                35.6655,
+                0.6512,
+                37.1907
+              ],
+              [
+                0.7968,
+                38.4939,
+                0.5453,
+                39.836
+              ],
+              [
+                0.7725,
+                36.0178,
+                0.6043,
+                37.3946
+              ],
+              [
+                1.0144,
+                38.614,
+                0.7059,
+                40.3343
+              ],
+              [
+                1.013,
+                37.7203,
+                1.0072,
+                39.7405
+              ],
+              [
+                1.56,
+                36.7775,
+                0.6604,
+                38.9979
+              ],
+              [
+                0.7665,
+                34.9063,
+                0.5881,
+                36.2609
+              ]
+            ]
+          }
+        ],
+        "image_id": 139
+      },
+      "thresholds": {
+        "score": 0.1,
+        "nms": 0.45,
+        "atol": 0.001,
+        "rtol": 0.001,
+        "map_delta": 0.005
+      },
+      "status": "PASS",
+      "seconds": 4.32246799999848,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": true,
+      "reproduce": "python -m pytest --config \"configs/yolox.yaml\" \"vision_tests/test_detection.py::test_performance[torch]\""
+    },
+    {
+      "test_id": "vision_tests/test_detection.py::test_performance[ort]",
+      "category": "performance",
+      "group": "vision_tests",
+      "requirement": "R04",
+      "model": "yolox-nano",
+      "version": "0.1.1rc0",
+      "backend": "ort",
+      "data_version": "COCO-val2017-first20",
+      "config_sha": "bdd6b009a5133bbe983edfff5a7eb64ceea26ffe3acbecd52536480cd3ddab48",
+      "expected": "test_performance[ort]",
+      "actual": {
+        "runs": [
+          {
+            "provider": "CPUExecutionProvider",
+            "threads": 1,
+            "device": "cpu",
+            "batch": 1,
+            "inputs": {
+              "images": {
+                "shape": [
+                  1,
+                  3,
+                  416,
+                  416
+                ],
+                "dtype": "float32"
+              }
+            },
+            "precision": "fp32",
+            "warmup": 5,
+            "iterations": 30,
+            "load_ms": 41.3438,
+            "cold_ms": 61.7149,
+            "warmup_ms": 93.3521,
+            "rss_mb": 547.15234375,
+            "delta_mb": 25.6484375,
+            "latency_ms": {
+              "pre": {
+                "p50": 0.8152,
+                "p95": 1.3025849999999985,
+                "p99": 1.5738349999999999,
+                "mean": 0.8824433333333334
+              },
+              "core": {
+                "p50": 18.669249999999998,
+                "p95": 20.265535,
+                "p99": 22.648212,
+                "mean": 18.79921333333333
+              },
+              "post": {
+                "p50": 0.6133,
+                "p95": 0.82306,
+                "p99": 0.8983480000000001,
+                "mean": 0.65498
+              },
+              "e2e": {
+                "p50": 20.1772,
+                "p95": 22.113625,
+                "p99": 24.319189000000005,
+                "mean": 20.336636666666667
+              }
+            },
+            "throughput": 49.17233937896319,
+            "raw_ms": [
+              [
+                0.717,
+                18.9282,
+                0.5839,
+                20.2291
+              ],
+              [
+                0.9996,
+                18.5527,
+                0.5966,
+                20.1489
+              ],
+              [
+                0.776,
+                17.9001,
+                0.5588,
+                19.2349
+              ],
+              [
+                0.8025,
+                20.719,
+                0.7629,
+                22.2844
+              ],
+              [
+                1.5252,
+                18.9675,
+                0.8081,
+                21.3008
+              ],
+              [
+                0.7804,
+                17.7402,
+                0.6578,
+                19.1784
+              ],
+              [
+                0.7825,
+                18.1146,
+                0.5836,
+                19.4807
+              ],
+              [
+                0.899,
+                19.0381,
+                0.7148,
+                20.6519
+              ],
+              [
+                0.8965,
+                19.0639,
+                0.6107,
+                20.5711
+              ],
+              [
+                0.8151,
+                18.6557,
+                0.7928,
+                20.2636
+              ],
+              [
+                0.8172,
+                18.1484,
+                0.5956,
+                19.5612
+              ],
+              [
+                0.8062,
+                18.4807,
+                0.6151,
+                19.902
+              ],
+              [
+                0.8047,
+                18.5216,
+                0.5699,
+                19.8962
+              ],
+              [
+                1.0305,
+                23.4362,
+                0.6836,
+                25.1503
+              ],
+              [
+                0.8031,
+                17.8468,
+                0.6579,
+                19.3078
+              ],
+              [
+                0.7822,
+                17.9517,
+                0.551,
+                19.2849
+              ],
+              [
+                0.8415,
+                18.1273,
+                0.6111,
+                19.5799
+              ],
+              [
+                0.7891,
+                18.1344,
+                0.6103,
+                19.5338
+              ],
+              [
+                0.8892,
+                19.6631,
+                0.7056,
+                21.2579
+              ],
+              [
+                0.8069,
+                18.0627,
+                0.5579,
+                19.4275
+              ],
+              [
+                0.7943,
+                19.1095,
+                0.6115,
+                20.5153
+              ],
+              [
+                0.7841,
+                18.7355,
+                0.8353,
+                20.3549
+              ],
+              [
+                0.8289,
+                18.5353,
+                0.5722,
+                19.9364
+              ],
+              [
+                0.818,
+                18.6828,
+                0.7047,
+                20.2055
+              ],
+              [
+                1.5937,
+                19.7113,
+                0.5999,
+                21.9049
+              ],
+              [
+                0.8537,
+                17.5912,
+                0.629,
+                19.0739
+              ],
+              [
+                0.8501,
+                18.9503,
+                0.6606,
+                20.461
+              ],
+              [
+                0.8153,
+                18.6953,
+                0.6999,
+                20.2105
+              ],
+              [
+                0.7895,
+                18.683,
+                0.5842,
+                20.0567
+              ],
+              [
+                0.9813,
+                19.2293,
+                0.9241,
+                21.1347
+              ]
+            ]
+          },
+          {
+            "provider": "CPUExecutionProvider",
+            "threads": 1,
+            "device": "cpu",
+            "batch": 1,
+            "inputs": {
+              "images": {
+                "shape": [
+                  1,
+                  3,
+                  416,
+                  416
+                ],
+                "dtype": "float32"
+              }
+            },
+            "precision": "fp32",
+            "warmup": 5,
+            "iterations": 30,
+            "load_ms": 40.8922,
+            "cold_ms": 62.2006,
+            "warmup_ms": 98.0906,
+            "rss_mb": 547.12890625,
+            "delta_mb": 17.6640625,
+            "latency_ms": {
+              "pre": {
+                "p50": 0.841,
+                "p95": 1.2168749999999995,
+                "p99": 1.318389,
+                "mean": 0.86536
+              },
+              "core": {
+                "p50": 18.31615,
+                "p95": 21.029874999999997,
+                "p99": 26.508097000000006,
+                "mean": 18.973456666666667
+              },
+              "post": {
+                "p50": 0.58725,
+                "p95": 0.8428999999999999,
+                "p99": 1.0675080000000003,
+                "mean": 0.6246233333333334
+              },
+              "e2e": {
+                "p50": 19.78265,
+                "p95": 22.78805,
+                "p99": 28.494184000000008,
+                "mean": 20.46344
+              }
+            },
+            "throughput": 48.867639067527264,
+            "raw_ms": [
+              [
+                0.8365,
+                17.2867,
+                0.5551,
+                18.6783
+              ],
+              [
+                0.7438,
+                17.4844,
+                0.561,
+                18.7892
+              ],
+              [
+                0.7825,
+                18.3811,
+                0.5848,
+                19.7484
+              ],
+              [
+                0.8251,
+                17.8184,
+                0.5304,
+                19.1739
+              ],
+              [
+                0.8378,
+                18.9356,
+                0.7025,
+                20.4759
+              ],
+              [
+                0.9549,
+                19.1284,
+                0.532,
+                20.6153
+              ],
+              [
+                0.7491,
+                19.2632,
+                0.6033,
+                20.6156
+              ],
+              [
+                0.8663,
+                18.2512,
+                0.6994,
+                19.8169
+              ],
+              [
+                0.92,
+                19.7103,
+                0.6363,
+                21.2666
+              ],
+              [
+                0.8568,
+                21.2749,
+                0.8242,
+                22.9559
+              ],
+              [
+                1.323,
+                28.6456,
+                0.7877,
+                30.7563
+              ],
+              [
+                0.8442,
+                17.6105,
+                0.5646,
+                19.0193
+              ],
+              [
+                0.8815,
+                17.945,
+                0.5729,
+                19.3994
+              ],
+              [
+                0.7781,
+                17.5218,
+                0.5929,
+                18.8928
+              ],
+              [
+                0.7694,
+                18.175,
+                0.6026,
+                19.547
+              ],
+              [
+                0.8579,
+                17.9396,
+                0.6057,
+                19.4032
+              ],
+              [
+                0.7933,
+                17.8911,
+                0.5524,
+                19.2368
+              ],
+              [
+                0.8849,
+                19.0615,
+                0.5388,
+                20.4852
+              ],
+              [
+                0.7576,
+                18.7171,
+                0.5942,
+                20.0689
+              ],
+              [
+                0.7904,
+                18.1923,
+                0.6114,
+                19.5941
+              ],
+              [
+                0.8487,
+                19.0878,
+                1.153,
+                21.0895
+              ],
+              [
+                0.8806,
+                17.4915,
+                0.485,
+                18.8571
+              ],
+              [
+                0.7553,
+                18.1038,
+                0.5739,
+                19.433
+              ],
+              [
+                0.7755,
+                19.1728,
+                0.5783,
+                20.5266
+              ],
+              [
+                0.8485,
+                18.0662,
+                0.5286,
+                19.4433
+              ],
+              [
+                0.7566,
+                19.8015,
+                0.8582,
+                21.4163
+              ],
+              [
+                0.8616,
+                18.0967,
+                0.6308,
+                19.5891
+              ],
+              [
+                1.3071,
+                20.7304,
+                0.5454,
+                22.5829
+              ],
+              [
+                0.7672,
+                18.9172,
+                0.5897,
+                20.2741
+              ],
+              [
+                1.1066,
+                20.5021,
+                0.5436,
+                22.1523
+              ]
+            ]
+          },
+          {
+            "provider": "CPUExecutionProvider",
+            "threads": 1,
+            "device": "cpu",
+            "batch": 1,
+            "inputs": {
+              "images": {
+                "shape": [
+                  1,
+                  3,
+                  416,
+                  416
+                ],
+                "dtype": "float32"
+              }
+            },
+            "precision": "fp32",
+            "warmup": 5,
+            "iterations": 30,
+            "load_ms": 44.6504,
+            "cold_ms": 64.9724,
+            "warmup_ms": 95.2966,
+            "rss_mb": 547.359375,
+            "delta_mb": 17.8359375,
+            "latency_ms": {
+              "pre": {
+                "p50": 0.7844500000000001,
+                "p95": 0.89416,
+                "p99": 1.3331020000000005,
+                "mean": 0.8106333333333332
+              },
+              "core": {
+                "p50": 17.7813,
+                "p95": 19.92204,
+                "p99": 19.9798,
+                "mean": 18.139176666666668
+              },
+              "post": {
+                "p50": 0.5685,
+                "p95": 0.7842849999999997,
+                "p99": 0.8741670000000001,
+                "mean": 0.59714
+              },
+              "e2e": {
+                "p50": 19.10555,
+                "p95": 21.3263,
+                "p99": 21.380919,
+                "mean": 19.54695
+              }
+            },
+            "throughput": 51.158876448755436,
+            "raw_ms": [
+              [
+                0.709,
+                17.4863,
+                0.5399,
+                18.7352
+              ],
+              [
+                0.7492,
+                16.9731,
+                0.7,
+                18.4223
+              ],
+              [
+                1.5118,
+                18.9225,
+                0.5696,
+                21.0039
+              ],
+              [
+                0.7914,
+                17.3718,
+                0.543,
+                18.7062
+              ],
+              [
+                0.7794,
+                17.561,
+                0.5555,
+                18.8959
+              ],
+              [
+                0.787,
+                18.2587,
+                0.5684,
+                19.6141
+              ],
+              [
+                0.8167,
+                17.5442,
+                0.6047,
+                18.9656
+              ],
+              [
+                0.8086,
+                17.1694,
+                0.5686,
+                18.5466
+              ],
+              [
+                0.7848,
+                18.4585,
+                0.7127,
+                19.956
+              ],
+              [
+                0.7919,
+                17.3721,
+                0.5394,
+                18.7034
+              ],
+              [
+                0.7673,
+                17.3215,
+                0.5124,
+                18.6012
+              ],
+              [
+                0.7381,
+                17.3964,
+                0.8332,
+                18.9677
+              ],
+              [
+                0.8298,
+                17.5631,
+                0.5978,
+                18.9907
+              ],
+              [
+                0.811,
+                19.9856,
+                0.5567,
+                21.3533
+              ],
+              [
+                0.7662,
+                19.2773,
+                0.5667,
+                20.6102
+              ],
+              [
+                0.7763,
+                17.1976,
+                0.5214,
+                18.4953
+              ],
+              [
+                0.7528,
+                17.3325,
+                0.5259,
+                18.6112
+              ],
+              [
+                0.7611,
+                17.5518,
+                0.5762,
+                18.8891
+              ],
+              [
+                0.7841,
+                17.5162,
+                0.5764,
+                18.8767
+              ],
+              [
+                0.7614,
+                18.0959,
+                0.5357,
+                19.393
+              ],
+              [
+                0.8956,
+                18.2131,
+                0.4895,
+                19.5982
+              ],
+              [
+                0.7949,
+                18.7168,
+                0.5193,
+                20.031
+              ],
+              [
+                0.7682,
+                17.664,
+                0.5362,
+                18.9684
+              ],
+              [
+                0.8008,
+                18.934,
+                0.5887,
+                20.3235
+              ],
+              [
+                0.7549,
+                18.516,
+                0.6171,
+                19.888
+              ],
+              [
+                0.769,
+                17.8986,
+                0.5528,
+                19.2204
+              ],
+              [
+                0.7601,
+                19.8688,
+                0.6644,
+                21.2933
+              ],
+              [
+                0.8924,
+                19.5025,
+                0.8909,
+                21.2858
+              ],
+              [
+                0.8,
+                19.9656,
+                0.6266,
+                21.3922
+              ],
+              [
+                0.8052,
+                18.5404,
+                0.7245,
+                20.0701
+              ]
+            ]
+          }
+        ],
+        "image_id": 139
+      },
+      "thresholds": {
+        "score": 0.1,
+        "nms": 0.45,
+        "atol": 0.001,
+        "rtol": 0.001,
+        "map_delta": 0.005
+      },
+      "status": "PASS",
+      "seconds": 2.302500600053463,
+      "stage": null,
+      "reason": null,
+      "traceback": null,
+      "seed": 791136,
+      "parametrized": true,
+      "reproduce": "python -m pytest --config \"configs/yolox.yaml\" \"vision_tests/test_detection.py::test_performance[ort]\""
+    }
+  ]
+}
