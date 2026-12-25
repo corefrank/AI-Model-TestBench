@@ -2,7 +2,7 @@
 
 import argparse
 import csv
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 import zipfile
 import matplotlib
@@ -89,20 +89,71 @@ def quality(path: Path) -> list:
     rows = []
     for k, v in metrics.items():
         for n in ("20", "100"):
+            diff = v if n == "100" else {}
             rows.append(
                 dict(
                     name=k,
                     **v["metrics"][n],
                     ref=v.get("ref", ""),
-                    max_abs=v.get("max_abs", ""),
-                    mean_abs=v.get("mean_abs", ""),
-                    classes=v.get("classes", ""),
-                    missing=v.get("missing", ""),
-                    extra=v.get("extra", ""),
+                    max_abs=diff.get("max_abs", ""),
+                    mean_abs=diff.get("mean_abs", ""),
+                    classes=diff.get("classes", ""),
+                    missing=diff.get("missing", ""),
+                    extra=diff.get("extra", ""),
                     passed=v.get("gate", {}).get("passed", ""),
                 )
             )
     return rows
+
+
+def check_frames(args: argparse.Namespace) -> dict:
+    """Compare the serialized detections to the matching validation image, even after drops."""
+
+    def detections(folder: Path) -> dict:
+        boxes = defaultdict(list)
+        with (folder / "csv/boxes.csv").open(newline="") as f:
+            rows = csv.reader(f)
+            next(rows)
+            for i, *fields in rows:
+                boxes[int(i)].append(fields)
+        return boxes
+
+    inputs = (args.accuracy / "inputs.txt").read_text().splitlines()
+    ref = detections(args.accuracy / "cpp")
+    expected = {Path(path).name: ref[i] for i, path in enumerate(inputs)}
+    if len(expected) != len(inputs):
+        raise ValueError("duplicate validation filename")
+    result = {}
+    for run in (args.pipeline, args.soak, args.bench, args.repeat):
+        for file in sorted(run.rglob("csv/boxes.csv")):
+            folder = file.parent.parent
+            cmd = read(folder / "command.json")["argv"]
+            if cmd[3].startswith("video:"):
+                continue  # Resized MJPG inputs have different pixels.
+            names = (
+                [cmd[3][6:]]
+                if cmd[3].startswith("image:")
+                else (run / "images.txt").read_text().splitlines()
+            )
+            with (file.parent / "queue.csv").open(newline="") as f:
+                q = list(csv.DictReader(f))
+            with (file.parent / "frames.csv").open(newline="") as f:
+                done = [int(row["id"]) for row in csv.DictReader(f)]
+            arrivals = [int(row["id"]) for row in q]
+            accepted = [int(row["id"]) for row in q if row["dropped"] == "0"]
+            actual = detections(folder)
+            wrong = [
+                i for i in done if actual.pop(i, []) != expected[Path(names[i % len(names)]).name]
+            ]
+            result[str(folder.relative_to(run.parent))] = dict(
+                completed=len(done),
+                arrivals=len(q),
+                dropped=len(q) - len(accepted),
+                ordered=done == accepted and arrivals == list(range(int(cmd[5]))),
+                wrong=wrong,
+                unexpected=list(actual),
+            )
+    return result
 
 
 def inspector(path: Path) -> dict:
@@ -147,10 +198,11 @@ def charts(out: Path, rows: list, q: list, systems: list, soak: Path, activation
         for j, k in enumerate(keys):
             v = median(k, metric)
             ax.barh(j, v, color=color, alpha=0.68)
-            ax.plot([r[metric] for r in rows if r["name"] == k], [j] * 3, ".", color="#172841")
+            samples = [r[metric] for r in rows if r["name"] == k]
+            ax.plot(samples, [j] * len(samples), ".", color="#172841")
             ax.annotate(
                 f"{v:.2f}",
-                (v, j),
+                (max(samples), j),
                 xytext=(6, 0),
                 textcoords="offset points",
                 va="center",
@@ -170,7 +222,7 @@ def charts(out: Path, rows: list, q: list, systems: list, soak: Path, activation
             axes[0].annotate(
                 k,
                 (x, r["map"]),
-                xytext=(4, 7 if k in ("fp16", "entropy") else -14),
+                xytext=(-22, 9) if k == "fp32" else (4, 7 if k in ("fp16", "entropy") else -14),
                 textcoords="offset points",
             )
     axes[0].set(
@@ -203,7 +255,8 @@ def charts(out: Path, rows: list, q: list, systems: list, soak: Path, activation
         title="C++ stage means   /   CUDA events and CPU wall time",
         ylabel="ms (separate intervals)",
     )
-    ax.legend(ncols=5)
+    ax.margins(y=0.25)
+    ax.legend(ncols=5, loc="upper right")
     save(fig, "stages")
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
     for n, c in enumerate((blue, teal, red)):
@@ -297,6 +350,8 @@ def main() -> None:
     table(out / "native.csv", control)
     table(out / "pipeline.csv", systems + stream(args.soak))
     dump(out / "layers.json", inspector(args.accuracy))
+    checks = check_frames(args)
+    dump(out / "correspondence.json", checks)
     charts(out, rows, q, systems, args.soak, args.activations)
     # Only measurements and environment metadata. No inputs, model binaries or tensor dumps.
     with zipfile.ZipFile(
@@ -312,11 +367,22 @@ def main() -> None:
                     continue
                 if f.suffix not in (".json", ".csv") and f.name not in (
                     "torch.txt",
+                    "inputs.txt",
+                    "images.txt",
+                    "trtexec.log",
                     "requirements.txt",
                 ):
                     continue
-                archive.write(f, f.relative_to(folder.parent))
+                content = f.read_bytes()
+                home = str(Path.home())
+                for prefix in (home.replace("\\", "\\\\"), home, Path.home().as_posix()):
+                    content = content.replace(prefix.encode(), b"<HOME>")
+                archive.writestr(f.relative_to(folder.parent).as_posix(), content)
     print(out, digest((out / "measurements.zip").read_bytes()))
+    if not checks or any(
+        not v["ordered"] or v["wrong"] or v["unexpected"] for v in checks.values()
+    ):
+        raise ValueError("frame or detection mismatch, see correspondence.json")
 
 
 if __name__ == "__main__":

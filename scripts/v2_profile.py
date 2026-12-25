@@ -38,6 +38,11 @@ def timeline(path: Path) -> dict:
         copies = db.execute(
             "SELECT start,end,copyKind FROM CUPTI_ACTIVITY_KIND_MEMCPY ORDER BY start"
         ).fetchall()
+        calls_per_thread = db.execute(
+            "SELECT a.globalTid, count(*), sum(a.end-a.start)/1e6 "
+            "FROM CUPTI_ACTIVITY_KIND_RUNTIME a JOIN StringIds s on a.nameId=s.id "
+            "WHERE s.value LIKE 'cudaLaunchKernel%' GROUP BY 1"
+        ).fetchall()
         api = db.execute(
             "SELECT s.value,count(*),sum(a.end-a.start)/1e6 FROM CUPTI_ACTIVITY_KIND_RUNTIME a JOIN StringIds s on a.nameId=s.id GROUP BY a.nameId ORDER BY 3 DESC LIMIT 15"
         ).fetchall()
@@ -69,6 +74,7 @@ def timeline(path: Path) -> dict:
         kernels=len(kernels),
         copies=len(copies),
         streams=sorted({k[2] for k in kernels}),
+        launch_by_thread=calls_per_thread,
         api=api,
         **totals,
     )
@@ -141,8 +147,8 @@ def main() -> None:
                 )
             )
         )
-    for threads in (0, 2):
-        name = f"trace{threads}"
+    for mode, threads in (("pinned", 0), ("pageable", 0), ("sync", 0), ("pinned", 2)):
+        name = f"trace{threads}" if mode == "pinned" else mode
         code = execute(
             name,
             [
@@ -161,7 +167,7 @@ def main() -> None:
                 out / name,
                 "60",
                 "10",
-                "pinned",
+                mode,
                 str(threads),
                 "2",
                 "block",
