@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-model-testbench"
-version = "1.0.0"
+version = "2.0.0.dev0"
 requires-python = ">=3.11,<3.14"
 dependencies = [
  "torch==2.8.0","onnx==1.19.1",
@@ -15,8 +15,9 @@ dependencies = [
 [project.optional-dependencies]
 gpu = ["onnxruntime-gpu==1.23.2","nvidia-ml-py==13.620.70","polygraphy==0.49.20"]
 cpu = ["onnxruntime==1.23.2"]
+test = ["pytest==8.4.2","pytest-html==4.1.1","pytest-cov==7.0.0","matplotlib==3.10.7","ruff==0.14.5"]
 vision = ["opencv-python-headless==4.12.0.88","pycocotools==2.0.10"]
-dev = ["onnxruntime==1.23.2","pytest==8.4.2","pytest-html==4.1.1","pytest-cov==7.0.0","matplotlib==3.10.7","ruff==0.14.5"]
+dev = ["ai-model-testbench[cpu,test]"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

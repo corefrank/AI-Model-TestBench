@@ -156,6 +156,8 @@ class GPU(Backend):
         require_cuda()
         if self.session is not None:
             raise RuntimeError("already loaded")
+        if torch.get_num_threads() != 1:
+            torch.set_num_threads(1)
         self.stream = torch.cuda.current_stream()
         if self.target.backend == "torch":
             self.session = self.reg.model().eval().cuda()
@@ -256,6 +258,8 @@ class GPU(Backend):
 
     @torch.inference_mode()
     def run(self, x: dict) -> dict:
+        if torch.cuda.current_stream() != self.stream:
+            raise RuntimeError("wrong stream")
         a = x["images"]
         if self.target.backend == "torch":
             y = self.session(torch.from_numpy(a).cuda()).cpu().numpy()

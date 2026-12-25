@@ -213,3 +213,42 @@ def test_injection(setup, fault, record):
     record(fault=fault, runs=observations)
     assert observations[0] == observations[1]
     assert observations[0]["detected"] == (fault != "clean")
+
+
+@pytest.mark.parametrize("target", ["fp32", "fp16", "minmax", "entropy", "neck", "reuse"])
+def test_explicit_stream(setup, target):
+    _, reg, x, _ = setup
+    with candidate(reg, target) as baseline:
+        ref = baseline.infer(x)["predictions"]
+    stream = torch.cuda.Stream()
+    with torch.cuda.stream(stream), candidate(reg, target) as s:
+        assert s.stream.cuda_stream != 0
+        result = s.infer(x)
+        s.synchronize()
+        np.testing.assert_allclose(result["predictions"], ref, atol=0.001, rtol=0.001)
+
+
+def test_worker_recovery_and_modes(setup, tmp_path):
+    plan, _ = engine_file(setup[1], "fp32")
+    sha = read(plan.with_suffix(".json"))["sha256"]
+    paths = tmp_path / "paths.txt"
+    paths.write_text("data/coco20/000000000139.jpg\ndata/coco20/000000000285.jpg\n")
+    results = []
+    for mode, workers in [
+        ("pinned", 0),
+        ("pageable", 0),
+        ("sync", 0),
+        ("allocate", 0),
+        ("pinned", 1),
+        ("pinned", 2),
+    ]:
+        out = tmp_path / (mode + str(workers))
+        subprocess.run(
+            [EXE, plan, sha, paths, out, "20", "3", mode, str(workers), "2", "block", "0", "0"],
+            check=True,
+            timeout=60,
+        )
+        results.append(np.loadtxt(out / "boxes.csv", skiprows=1, delimiter=","))
+    for res in results[1:]:
+        np.testing.assert_allclose(res, results[0], atol=0.001, rtol=0.001)
+    assert len(np.unique(results[0][:, 0])) == 20

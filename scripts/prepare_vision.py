@@ -59,7 +59,12 @@ def main() -> None:
         for fut in futures:
             fut.result()
     reg = VisionRegistry(yaml.safe_load(Path("configs/yolox.yaml").read_text()))
-    reg.export()
+    if (ROOT / "manifest.json").exists():
+        reg.path("ort")
+    elif (ROOT / "nano.onnx").exists():
+        raise FileExistsError("untracked ONNX file without manifest")
+    else:
+        reg.export()
     print(reg.metadata())
 
 
