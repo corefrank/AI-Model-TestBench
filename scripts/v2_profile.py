@@ -3,6 +3,7 @@
 from pathlib import Path
 from collections import Counter
 import subprocess
+import sqlite3
 import shutil
 import sys
 import onnx
@@ -29,9 +30,7 @@ def graph(path: Path) -> dict:
 
 
 def timeline(path: Path) -> dict:
-    import sqlite3
-
-    with sqlite3.connect(path) as db:
+    with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
         kernels = db.execute(
             "SELECT start,end,streamId FROM CUPTI_ACTIVITY_KIND_KERNEL ORDER BY start"
         ).fetchall()
@@ -52,6 +51,8 @@ def timeline(path: Path) -> dict:
         for start, end, _ in spans:
             events.extend([(start, kind, 1), (end, kind, -1)])
     events.sort()
+    if not kernels or not copies or not calls_per_thread:
+        raise ValueError("incomplete Nsight CUDA trace")
     prev = events[0][0]
     active = [0, 0]
     totals = Counter()
@@ -177,7 +178,15 @@ def main() -> None:
         )
         failed = failed or code
         if not code:
-            dump(out / (name + "-stats.json"), timeline(out / (name + ".sqlite")))
+            try:
+                if "TargetProfilingFailed" in (out / (name + ".log")).read_text(errors="replace"):
+                    raise ValueError("Nsight importer reported TargetProfilingFailed")
+                stats = timeline(out / (name + ".sqlite"))
+            except (sqlite3.Error, ValueError) as e:
+                dump(out / (name + "-error.json"), {"error": str(e)})
+                failed = 1
+            else:
+                dump(out / (name + "-stats.json"), stats)
     if failed:
         raise RuntimeError("profiler failed, see logs")
 
