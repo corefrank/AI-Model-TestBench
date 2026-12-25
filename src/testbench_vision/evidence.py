@@ -1,6 +1,7 @@
 import csv
 from pathlib import Path
-import sys, subprocess
+import sys
+import subprocess
 from time import perf_counter
 from datetime import datetime
 from uuid import uuid4
