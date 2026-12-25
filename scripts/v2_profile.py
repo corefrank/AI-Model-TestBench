@@ -6,6 +6,7 @@ import subprocess
 import sqlite3
 import shutil
 import sys
+import psutil
 import onnx
 import torch
 from ai_model_testbench.io_utils import read, dump
@@ -81,6 +82,37 @@ def timeline(path: Path) -> dict:
     )
 
 
+def execute(out: Path, label: str, argv: list, timeout: float = 90) -> int:
+    """Bound the profiler and its own descendants. A timeout always fails the run."""
+    record = out / f"{label}-cmd.json"
+    meta = dict(command=list(map(str, argv)), timeout=timeout, code=None)
+    dump(record, meta)
+    with (out / (label + ".log")).open("x") as log:
+        with subprocess.Popen(argv, stdout=log, stderr=subprocess.STDOUT) as child:
+            try:
+                code = child.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                code = 124
+                meta["timed_out"] = True
+                # Windows does not automatically reap the instrumented executable.
+                try:
+                    descendants = psutil.Process(child.pid).children(recursive=True)
+                except psutil.NoSuchProcess:
+                    descendants = []
+                for proc in reversed(descendants):
+                    try:
+                        proc.kill()
+                    except psutil.NoSuchProcess:
+                        pass
+                child.kill()
+                child.wait(timeout=10)
+                _, live = psutil.wait_procs(descendants, timeout=5)
+                meta["still_alive"] = [p.pid for p in live]
+    dump(record, meta | {"code": code})
+    print(label, code, flush=True)
+    return code
+
+
 def main() -> None:
     out, reg, _ = begin("profile")
     task = ObjectDetectionTask(reg.cfg)
@@ -118,14 +150,8 @@ def main() -> None:
     plan, _ = engine_file(reg, "fp32")
     manifest = read(plan.with_suffix(".json"))
 
-    def execute(label: str, argv: list) -> int:
-        with (out / (label + ".log")).open("w") as log:
-            r = subprocess.run(argv, stdout=log, stderr=subprocess.STDOUT, timeout=180)
-        dump(out / (label + "-cmd.json"), dict(command=list(map(str, argv)), code=r.returncode))
-        print(label, r.returncode, flush=True)
-        return r.returncode
-
     failed = execute(
+        out,
         "trtexec",
         [
             "trtexec",
@@ -151,6 +177,7 @@ def main() -> None:
     for mode, threads in (("pinned", 0), ("pageable", 0), ("sync", 0), ("pinned", 2)):
         name = f"trace{threads}" if mode == "pinned" else mode
         code = execute(
+            out,
             name,
             [
                 nsys or "nsys",
@@ -158,6 +185,7 @@ def main() -> None:
                 "--sample=none",
                 "--cpuctxsw=none",
                 "--trace=cuda",
+                "--cuda-flush-interval=100",
                 "--export=sqlite",
                 "-o",
                 str(out / name),
