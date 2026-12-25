@@ -1,0 +1,180 @@
+"""Collect graph and timeline evidence outside all benchmark rounds."""
+
+from pathlib import Path
+from collections import Counter
+import subprocess
+import shutil
+import sys
+import onnx
+import torch
+from ai_model_testbench.io_utils import read, dump
+from testbench_vision.runtime import engine_file, CACHE
+from testbench_vision.validation import candidate
+from testbench_vision.evidence import begin, FIXED, EXE
+from testbench_vision.detection import ObjectDetectionTask
+
+
+def graph(path: Path) -> dict:
+    model = onnx.load(path)
+    nodes = model.graph.node
+    return dict(
+        nodes=len(nodes),
+        ops=Counter(n.op_type for n in nodes),
+        size=path.stat().st_size,
+        io=[
+            dict(name=v.name, shape=[s.dim_value for s in v.type.tensor_type.shape.dim])
+            for v in [*model.graph.input, *model.graph.output]
+        ],
+    )
+
+
+def timeline(path: Path) -> dict:
+    import sqlite3
+
+    with sqlite3.connect(path) as db:
+        kernels = db.execute(
+            "SELECT start,end,streamId FROM CUPTI_ACTIVITY_KIND_KERNEL ORDER BY start"
+        ).fetchall()
+        copies = db.execute(
+            "SELECT start,end,copyKind FROM CUPTI_ACTIVITY_KIND_MEMCPY ORDER BY start"
+        ).fetchall()
+        api = db.execute(
+            "SELECT s.value,count(*),sum(a.end-a.start)/1e6 FROM CUPTI_ACTIVITY_KIND_RUNTIME a JOIN StringIds s on a.nameId=s.id GROUP BY a.nameId ORDER BY 3 DESC LIMIT 15"
+        ).fetchall()
+    # The sweep counts union lengths, even when multiple kernels overlap a copy.
+    events = []
+    for kind, spans in enumerate([kernels, copies]):
+        for start, end, _ in spans:
+            events.extend([(start, kind, 1), (end, kind, -1)])
+    events.sort()
+    prev = events[0][0]
+    active = [0, 0]
+    totals = Counter()
+    for ts, k, delta in events:
+        dt = (ts - prev) / 1e6
+        if not any(active):
+            totals["gap_ms"] += dt
+        if all(active):
+            totals["copy_compute_overlap_ms"] += dt
+        if active[0] > 1:
+            totals["concurrent_kernel_ms"] += dt
+        if active[0]:
+            totals["kernel_union_ms"] += dt
+        if active[1]:
+            totals["copy_union_ms"] += dt
+        active[k] += delta
+        prev = ts
+    return dict(
+        window_ms=(prev - events[0][0]) / 1e6,
+        kernels=len(kernels),
+        copies=len(copies),
+        streams=sorted({k[2] for k in kernels}),
+        api=api,
+        **totals,
+    )
+
+
+def main() -> None:
+    out, reg, _ = begin("profile")
+    task = ObjectDetectionTask(reg.cfg)
+    x = task.preprocess(task.images[139])
+    with candidate(reg, "ort", out) as s:
+        s.warmup(x, 10)
+    events = read(next(out.glob("ort*.json")))
+    nodes = [r for r in events if r.get("args", {}).get("provider")]
+    providers = Counter(r["args"]["provider"] for r in nodes)
+    ops = Counter()
+    for r in nodes:
+        ops[r["args"]["op_name"]] += r["dur"]
+    data = dict(
+        providers=providers,
+        ort_trace_us=ops,
+        source=graph(reg.path("ort")),
+        optimized=graph(out / "optimized.onnx"),
+    )
+    for k in ("minmax", "neck", "entropy"):
+        data[k] = graph(CACHE / f"{k}.onnx")
+    dump(out / "graph.json", data)
+    if set(providers) != {"CUDAExecutionProvider"}:
+        raise RuntimeError(providers)
+    with candidate(reg, "torch") as s:
+        s.warmup(x, 8)
+        with torch.profiler.profile(
+            activities=[torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA]
+        ) as prof:
+            for _ in range(5):
+                s.infer(x)
+        prof.export_chrome_trace(str(out / "torch.json"))
+        (out / "torch.txt").write_text(
+            prof.key_averages().table(sort_by="self_cuda_time_total", row_limit=25), encoding="utf8"
+        )
+    plan, _ = engine_file(reg, "fp32")
+    manifest = read(plan.with_suffix(".json"))
+
+    def execute(label: str, argv: list) -> int:
+        with (out / (label + ".log")).open("w") as log:
+            r = subprocess.run(argv, stdout=log, stderr=subprocess.STDOUT, timeout=180)
+        dump(out / (label + "-cmd.json"), dict(command=list(map(str, argv)), code=r.returncode))
+        print(label, r.returncode, flush=True)
+        return r.returncode
+
+    failed = execute(
+        "trtexec",
+        [
+            "trtexec",
+            f"--loadEngine={plan}",
+            "--warmUp=500",
+            "--duration=2",
+            "--iterations=200",
+            "--separateProfileRun",
+            f"--exportProfile={out}/layers.json",
+            f"--exportTimes={out}/times.json",
+            "--dumpProfile",
+        ],
+    )
+    nsys = shutil.which("nsys")
+    if not nsys and sys.platform == "win32":
+        nsys = str(
+            next(
+                Path("C:/Program Files/NVIDIA Corporation").glob(
+                    "Nsight Systems */target-windows-x64/nsys.exe"
+                )
+            )
+        )
+    for threads in (0, 2):
+        name = f"trace{threads}"
+        code = execute(
+            name,
+            [
+                nsys or "nsys",
+                "profile",
+                "--sample=none",
+                "--cpuctxsw=none",
+                "--trace=cuda",
+                "--export=sqlite",
+                "-o",
+                str(out / name),
+                EXE,
+                plan,
+                manifest["sha256"],
+                FIXED,
+                out / name,
+                "60",
+                "10",
+                "pinned",
+                str(threads),
+                "2",
+                "block",
+                "0",
+                "0",
+            ],
+        )
+        failed = failed or code
+        if not code:
+            dump(out / (name + "-stats.json"), timeline(out / (name + ".sqlite")))
+    if failed:
+        raise RuntimeError("profiler failed, see logs")
+
+
+if __name__ == "__main__":
+    main()
