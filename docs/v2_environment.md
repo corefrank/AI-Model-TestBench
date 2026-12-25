@@ -32,3 +32,16 @@ foreach ($mode in "fp16","minmax","entropy","neck") { & $py scripts/v2_build.py 
 每个新终端重新点入 gpu-env.ps1。核对每条退出码。已有导出文件时跳过 export，独立导出拒绝覆盖。加载只使用可信本机制品与清单，摘要用于防误写。不要下载外部 plan 或用不可信文件自行计算期望值。
 
 Linux 在 C++17、CUDA、TensorRT、OpenCV 和 OpenSSL 开发包齐备时可用 `cmake -S cpp/vision -B build/v2 -DTRT_ROOT=/path/to/trt -DCMAKE_BUILD_TYPE=Release` 和 `cmake --build build/v2`，需在目标机重新构建引擎。仅测试并发时加 `-DONLY_WORKERS=ON`，运行 `ctest --test-dir build/v2 --output-on-failure`。TSan 在本机 WSL 因地址映射错误无法启动，未设置系统参数。
+
+## WSL2 补充验证
+
+Windows 下用 `uv pip install --target .research/v2/linux --python-platform x86_64-manylinux_2_28 --no-deps cmake==3.31.6` 在忽略目录准备 Linux CMake。在 WSL2 的仓库根目录执行以下命令。
+
+```bash
+tools=.research/v2/linux/cmake/data/bin
+"$tools/cmake" -S cpp/vision -B build/workers-linux -DONLY_WORKERS=ON -DCMAKE_BUILD_TYPE=Debug
+"$tools/cmake" --build build/workers-linux
+"$tools/ctest" --test-dir build/workers-linux --output-on-failure
+```
+
+本机 CTest 的 bounded_workers 为 1/1，通过日志见 `reports/v2/audit/linux.txt`。另用 G++ 编译队列测试并启用 AddressSanitizer 和 UndefinedBehaviorSanitizer 运行通过。只覆盖队列生命周期，未给 Windows CUDA 可执行文件做同等插桩。

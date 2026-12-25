@@ -1,0 +1,3 @@
+build/v2/Release/worker_test.exe
+25 cycles OK
+exit 0

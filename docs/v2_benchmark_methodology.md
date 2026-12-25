@@ -30,3 +30,21 @@
 离线每组 400 帧、三轮，按顺序读取同一批 20 张 JPEG，含磁盘解码。实时回放固定 15/30/60 FPS，压力对照 100 FPS 并人为增加 15 ms 服务耗时，容量 1/4/12。block 会让实际输入变慢。队列等待从预处理结束到工作开始，含提交阻塞。超时按已完成帧超过 33.333333 ms 的比例计算；scheduled 另加实际取帧时间相对计划的落后量。丢帧率以全部输入为分母。完成时刻以检测结果就绪为准，不含按序输出等待。长测 27,030 次到达，约 1 秒采样 RSS、进程 CPU 和整卡利用率。视频用 20 张图循环制成 640×480 MJPG AVI，120 帧。无摄像头实采。
 
 独立场景与重放按 v2_tests/test_runtime.py 的 fault 编号去重，正常对照单列。Windows 实测序列见[结果](v2_experimental_results.md)。
+
+## 本次证据的使用方式
+
+[运行索引](../experiments/v2/20261225-124016-bench-43d92e/runs.json)中的八个值对应 `reports/v2` 下的目录。新检出可先解压[测量记录](../experiments/v2/20261225-124016-bench-43d92e/measurements.zip)检查逐帧数据和命令，测试代码与环境另见[测试归档](../experiments/v2/20261225-124016-bench-43d92e/tests.zip)。[补充包](../experiments/v2/20261225-124016-bench-43d92e/diagnostics.zip)含首轮拒绝、校准清单、单图冒烟和补充的剖析记录。归档替换了用户主目录，pip freeze 中本地 editable 提交只做记录，安装使用环境文档的命令。未打包原图、权重、视频、plan、逐图张量、全量检测框或大型分析器二进制轨迹。
+
+报告脚本需要本地完整运行目录，以便按文件名比对未重编码输入的每个框，包括被拒绝帧后的帧序号。单独解压测量记录可以检查统计依据，无法重做全部对应关系核验。原机已有同名报告，以下命令用于**新一轮完整实验**。把八个新目录名写入独立的 runs.json 后运行。
+
+```powershell
+. ./scripts/gpu-env.ps1
+$ids = Get-Content ./runs.json -Raw | ConvertFrom-Json
+$arguments = foreach ($prop in $ids.PSObject.Properties) {
+    "--$($prop.Name)"
+    "reports/v2/$($prop.Value)"
+}
+& $py scripts/v2_report.py @arguments
+```
+
+图表用三轮全体数据。`check_frames` 比较每帧框序列与准确性验证保存的 C++ FP32 结果。名称列表、帧序号与检测框均来自原始采集。视频因重采样和压缩另测解码与交付数量。

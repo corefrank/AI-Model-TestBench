@@ -1,0 +1,91 @@
+{
+  "fp32": {
+    "count": 355,
+    "types": {
+      "NoOp": 110,
+      "Slice": 6,
+      "Reformat": 21,
+      "CaskConvolution": 41,
+      "PointWiseV2": 110,
+      "CaskGemmConvolution": 61,
+      "CaskPooling": 3,
+      "Resize": 2,
+      "Shuffle": 1
+    },
+    "output_formats": {
+      "Float": 355
+    }
+  },
+  "fp16": {
+    "count": 261,
+    "types": {
+      "NoOp": 71,
+      "Slice": 6,
+      "Reformat": 21,
+      "CaskConvolution": 88,
+      "PointWiseV2": 55,
+      "CaskGemmConvolution": 14,
+      "CaskPooling": 3,
+      "Resize": 2,
+      "Shuffle": 1
+    },
+    "output_formats": {
+      "Float": 33,
+      "Half": 228
+    }
+  },
+  "minmax": {
+    "count": 186,
+    "types": {
+      "NoOp": 13,
+      "Slice": 6,
+      "Reformat": 34,
+      "CaskConvolution": 110,
+      "PointWiseV2": 15,
+      "CaskPooling": 3,
+      "Scale": 2,
+      "Resize": 2,
+      "Shuffle": 1
+    },
+    "output_formats": {
+      "Float": 57,
+      "Int8": 129
+    }
+  },
+  "entropy": {
+    "count": 182,
+    "types": {
+      "NoOp": 13,
+      "Slice": 6,
+      "Reformat": 31,
+      "CaskConvolution": 110,
+      "PointWiseV2": 14,
+      "CaskPooling": 3,
+      "Scale": 2,
+      "Resize": 2,
+      "Shuffle": 1
+    },
+    "output_formats": {
+      "Float": 53,
+      "Int8": 129
+    }
+  },
+  "neck": {
+    "count": 338,
+    "types": {
+      "NoOp": 108,
+      "Slice": 6,
+      "Reformat": 28,
+      "CaskConvolution": 81,
+      "PointWiseV2": 84,
+      "CaskGemmConvolution": 25,
+      "CaskPooling": 3,
+      "Resize": 2,
+      "Shuffle": 1
+    },
+    "output_formats": {
+      "Float": 306,
+      "Int8": 32
+    }
+  }
+}
