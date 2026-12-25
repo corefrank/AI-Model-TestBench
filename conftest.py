@@ -68,7 +68,9 @@ def pytest_generate_tests(metafunc):
 def pytest_collection_modifyitems(config, items):
     for item in items:
         marks = {m.name for m in item.iter_markers()}
-        if ("vision_tests" in item.path.parts) != (config.bench["task"] == "detection"):
+        if bool({"vision_tests", "v2_tests"}.intersection(item.path.parts)) != (
+            config.bench["task"] == "detection"
+        ):
             raise pytest.UsageError(
                 "use vision_tests --config configs/yolox.yaml for detection, tests --config configs/eon.yaml for EON"
             )
@@ -134,7 +136,7 @@ def pytest_runtest_makereport(item, call):
             }.get(category, "R03"),
             model=c["model"],
             version=c["version"],
-            backend=params.get("engine", params.get("pair")),
+            backend=params.get("target", params.get("engine", params.get("pair"))),
             data_version=REV if c["task"] == "anomaly" else c["dataset"],
             config_sha=config.checksum,
             expected=item.obj.__doc__ or item.name,

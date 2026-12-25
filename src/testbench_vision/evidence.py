@@ -37,7 +37,7 @@ def begin(stage: str) -> tuple[Path, VisionRegistry, dict]:
     cv2.setNumThreads(1)
     nv.nvmlInit()
     meta.update(
-        command=sys.argv,
+        command=sys.orig_argv,
         device=torch.cuda.get_device_name(),
         gpu_used=None,
         precision="per target",

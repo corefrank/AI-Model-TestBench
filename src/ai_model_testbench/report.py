@@ -12,10 +12,14 @@ from .io_utils import dump
 
 def environment() -> dict:
     try:
+        dirty = subprocess.check_output(
+            ["git", "status", "--short"], text=True, stderr=subprocess.DEVNULL
+        ).splitlines()
         commit = subprocess.check_output(
             ["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL
         ).strip()
     except (OSError, subprocess.CalledProcessError):
+        dirty = None
         commit = None
     cpu = platform.processor()
     if sys.platform == "win32":
@@ -33,6 +37,7 @@ def environment() -> dict:
         ort=ort.__version__,
         providers=ort.get_available_providers(),
         commit=commit,
+        working_tree=dirty,
         device="cpu",
         precision="fp32",
         gpu_used=False,
