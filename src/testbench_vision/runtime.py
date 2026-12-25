@@ -274,6 +274,11 @@ class GPU(Backend):
                 y = self.enqueue().cpu().numpy()
         return {"predictions": y}
 
+    def synchronize(self) -> None:
+        if self.session is None:
+            raise RuntimeError("inactive backend")
+        self.stream.synchronize()
+
     def close(self) -> None:
         if self.session is not None:
             self.stream.synchronize()

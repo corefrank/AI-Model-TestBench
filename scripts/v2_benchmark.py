@@ -51,7 +51,8 @@ def python_round(
     p = psutil.Process()
     image = task.images[139]
     data = task.preprocess(image)
-    t = targets()[name]
+    backend_name = "fp32" if name == "default-stream" else name
+    t = targets()[backend_name]
     gpu = t.device == "cuda"
     n, w = cfg["iterations"], cfg["warmup"]
     path = out / f"{name}.json"
@@ -76,9 +77,13 @@ def python_round(
     torch.cuda.empty_cache()
     torch.cuda.reset_peak_memory_stats()
     record()
+    # TRT warns that the legacy default stream inserts extra synchronizations.
+    explicit = t.backend == "trt" and name != "default-stream"
+    stream = torch.cuda.Stream() if explicit else torch.cuda.current_stream()
+    info["stream"] = "explicit" if explicit else "default" if gpu else None
     try:
         before = clock()
-        with candidate(reg, name) as s:
+        with torch.cuda.stream(stream), candidate(reg, backend_name) as s:
             loaded = clock()
             info.update(
                 load_ms=(loaded - before) / 1e6,
@@ -147,7 +152,14 @@ def compare_runs(base: Path, out: Path) -> None:
 
     cfg = a["config"]
     rows = {}
-    for key in [*targets(), "cpp-pinned", "cpp-sync", "cpp-pageable", "cpp-allocate"]:
+    for key in [
+        *targets(),
+        "default-stream",
+        "cpp-pinned",
+        "cpp-sync",
+        "cpp-pageable",
+        "cpp-allocate",
+    ]:
         ratios = [p95(out, i, key) / p95(base, i, key) - 1 for i in range(cfg["repeats"])]
         budget = cfg["max_p95_growth"]
         rows[key] = dict(
@@ -166,7 +178,11 @@ def benchmark(base: Path | None) -> None:
     out, reg, cfg = begin("bench")
     task = ObjectDetectionTask(reg.cfg)
     plan, _ = engine_file(reg, "fp32")
-    names = list(targets()) + ["cpp-" + m for m in ("pinned", "sync", "pageable", "allocate")]
+    names = (
+        list(targets())
+        + ["default-stream"]
+        + ["cpp-" + m for m in ("pinned", "sync", "pageable", "allocate")]
+    )
     for i in range(cfg["repeats"]):
         folder = out / str(i)
         folder.mkdir()
