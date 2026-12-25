@@ -13,8 +13,9 @@
 #include <vector>
 #ifdef _WIN32
 #define NOMINMAX
-#include <bcrypt.h>
 #include <windows.h>
+// bcrypt depends on the Windows types above.
+#include <bcrypt.h>
 #else
 #include <openssl/sha.h>
 #endif
