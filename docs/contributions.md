@@ -9,3 +9,7 @@
 ## P1 增补
 
 以上零上游复制仅指 ericsson-p0。视觉扩展 src/testbench_vision/nano 中来自 Megvii 的网络模块与改造范围见 THIRD_PARTY_NOTICES.md。官方作者贡献预训练权重、网络和参考后处理。Codex 负责集成、精简、验证、固定抽样、扰动和计时。pycocotools 直接用作评估库。
+
+## V2 · 2026-12-25
+
+用户指定真实问题、验收顺序、学习预算、参考项目及硬件环境，并保存 V1 学习分支。Codex 在本机做源码核查、依赖安装、分支与代码变更、编译、试验、故障诊断和文档。V2 延用已改编的 YOLOX 网络与 V1 任务协议，直接调用 PyTorch、ORT、TensorRT、CUDA、pycocotools、OpenCV、NVML 和 pytest。上游示例只在忽略目录执行。V2 GPU 接口、量化 reader、槽与任务队列、采样和报告独立编写。没有把第三方工作树、预训练权重、原始图像或视频加入版本库。个人职责必须由用户实做后确认，尚无真实机器人、生产系统或团队贡献证据。
