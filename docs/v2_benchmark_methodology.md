@@ -10,7 +10,8 @@
 & $py scripts/v2_benchmark.py bench
 & $py scripts/v2_benchmark.py bench --baseline reports/v2/<第一次的bench目录>
 & $py scripts/v2_benchmark.py pipeline
-& $py scripts/v2_report.py --bench <首次> --repeat <复测> --pipeline <流水线> --soak <持续> --accuracy <精度> --activations <诊断> --profile <剖析>
+& $py scripts/v2_native.py
+& $py scripts/v2_report.py --bench <首次> --repeat <复测> --pipeline <流水线> --soak <持续> --accuracy <精度> --activations <诊断> --native <native> --profile <剖析>
 ```
 
 将尖括号替换为各次输出路径。validation 总是先写每组指标，拒绝任何候选时整体返回非零。单个候选看 quality.json 中 gate.passed。bench 的回归超限不影响先前写出的每轮值。报告输出目录若已存在拒绝覆盖。

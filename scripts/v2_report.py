@@ -261,7 +261,16 @@ def charts(out: Path, rows: list, q: list, systems: list, soak: Path, activation
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    for k in ("bench", "repeat", "pipeline", "soak", "accuracy", "activations", "profile"):
+    for k in (
+        "bench",
+        "repeat",
+        "pipeline",
+        "soak",
+        "accuracy",
+        "activations",
+        "profile",
+        "native",
+    ):
         p.add_argument("--" + k, required=True, type=Path)
     args = p.parse_args()
     out = Path("experiments/v2") / args.bench.name
@@ -272,6 +281,20 @@ def main() -> None:
     systems = stream(args.pipeline)
     table(out / "performance.csv", rows + perf(args.repeat))
     table(out / "quality.csv", q)
+    control = []
+    for f in sorted(args.native.glob("*/result.json")):
+        v = read(f)
+        control.append(
+            dict(
+                name=f.parent.name,
+                **latency(v["times"]["total"]),
+                fps=v["fps"],
+                gpu_mean=v["times"]["gpu"]["mean"],
+                peak_rss=v["memory"]["rss"]["max"],
+                peak_device=v["memory"]["device_mib"]["max"],
+            )
+        )
+    table(out / "native.csv", control)
     table(out / "pipeline.csv", systems + stream(args.soak))
     dump(out / "layers.json", inspector(args.accuracy))
     charts(out, rows, q, systems, args.soak, args.activations)
