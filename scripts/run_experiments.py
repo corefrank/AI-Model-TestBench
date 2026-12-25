@@ -1,5 +1,6 @@
 """Run reproducible EXP01–08, abort on unequal populations or failed subprocesses."""
 
+import os
 import argparse
 from datetime import datetime
 from pathlib import Path
@@ -14,6 +15,7 @@ SUITES = ["smoke", "accuracy", "parity", "robustness"]
 
 def execute(root: Path, name: str, options: list) -> dict:
     target = root / (name + ".json")
+    options = [*options, "--failure-dir", str(root / (name + "-failures"))]
     args = ["-m", "pytest", "-q", "--tb=short", "--results", target.as_posix(), *options]
     print(name, flush=True)
     start = perf_counter()
@@ -42,7 +44,7 @@ def main() -> None:
     args = parser.parse_args()
     root = args.out / "raw_results"
     root.mkdir(parents=True, exist_ok=False)
-    Path("reports").mkdir(exist_ok=True)
+    os.environ["COVERAGE_FILE"] = str(root / ".coverage")
     shutil.copyfile("configs/eon.yaml", root / "config.yaml")
     shutil.copyfile("artifacts/models/conv1d/v1/manifest.json", root / "manifest.json")
     modes = []
@@ -85,18 +87,16 @@ def main() -> None:
         root,
         "full",
         [
-            "--html=reports/eon.html",
+            f"--html={root}/eon.html",
             "--self-contained-html",
-            "--junitxml=reports/eon.xml",
+            f"--junitxml={root}/eon.xml",
             "--cov=ai_model_testbench",
             "--cov-branch",
-            "--cov-report=html:reports/coverage",
-            "--cov-report=json:reports/coverage.json",
+            f"--cov-report=html:{root}/coverage",
+            f"--cov-report=json:{root}/coverage.json",
             "--cov-report=term-missing",
         ],
     )
-    shutil.copyfile(root / "full.json", "reports/results.json")
-    shutil.copyfile("reports/coverage.json", root / "coverage.json")
     execute(
         root,
         "timing",

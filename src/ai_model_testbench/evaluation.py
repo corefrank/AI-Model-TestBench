@@ -58,7 +58,7 @@ def freeze(cfg: dict, path: Path) -> None:
     dump(path, base)
 
 
-def check_version(cfg: dict, name: str, timing: bool) -> dict:
+def check_version(cfg: dict, name: str, timing: bool, record=None) -> dict:
     path = Path(cfg["baseline"])
     base = baseline(path)
     old = base["results"][name]
@@ -75,6 +75,8 @@ def check_version(cfg: dict, name: str, timing: bool) -> dict:
     cur, out, runs = snapshot(cfg, name)
     with np.load(target, allow_pickle=False) as ref:
         cur.update(compare(dict(ref), out, cfg["policy"]))
+    if record is not None:
+        record(current=cur, runs=runs, timing_gate=timing, reference=base["manifest"]["version"])
     changes = regression(cur, old, cfg["policy"], timing)
     return dict(
         reference=base["manifest"]["version"],

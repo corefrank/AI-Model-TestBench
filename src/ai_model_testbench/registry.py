@@ -11,6 +11,8 @@ class Autoencoder(nn.Module):
 
     def __init__(self, window: int):
         super().__init__()
+        if window < 8 or window % 4 != 0:
+            raise ValueError("window must be >= 8 and divisible by 4")
         n = window // 4
         self.encoder = nn.Sequential(
             nn.Conv1d(1, 8, 5, padding=2),

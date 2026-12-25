@@ -1,0 +1,7 @@
+{
+  "warmup": 30, "iterations": 200, "repeats": 3,
+  "workspace_mib": 1024, "tf32": false,
+  "map_drop": {"fp32": 0.005, "fp16": 0.005, "int8": 0.02},
+  "ap50_drop": {"fp32": 0.005, "fp16": 0.01, "int8": 0.03},
+  "max_p95_growth": 0.10, "deadline_ms": 33.333333
+}

@@ -1,6 +1,8 @@
 """Bootstrap missing default artifacts on first use, then run validation."""
 
 from pathlib import Path
+import os
+from uuid import uuid4
 import argparse
 import subprocess
 import sys
@@ -20,7 +22,7 @@ def main() -> None:
         action="store_true",
         help="Create missing data/model/baseline for a fresh checkout",
     )
-    parser.add_argument("--out", type=Path, default=Path("reports"))
+    parser.add_argument("--out", type=Path, default=Path("reports") / uuid4().hex)
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
     cfg = load_config(Path("configs/eon.yaml"))
@@ -34,13 +36,16 @@ def main() -> None:
         if not Path(cfg["baseline"]).exists():
             run("scripts/freeze_baseline.py")
     target = args.out
-    target.mkdir(parents=True, exist_ok=True)
+    target.mkdir(parents=True, exist_ok=False)
+    os.environ["COVERAGE_FILE"] = str(target / ".coverage")
     options = [
         "-m",
         "pytest",
         "-q",
         "--config",
         "configs/eon.yaml",
+        "--failure-dir",
+        str(target / "failures"),
         "--results",
         str(target / "results.json"),
         f"--html={target / 'eon.html'}",

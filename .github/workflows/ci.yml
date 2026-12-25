@@ -19,7 +19,7 @@ jobs:
       - run: python scripts/train_autoencoder.py
       - run: python scripts/export_models.py
       - run: python scripts/freeze_baseline.py
-      - run: python -m pytest -q -m "not performance and not regression" --cov=ai_model_testbench --cov-branch --cov-report=term --html=reports/ci.html --self-contained-html --junitxml=reports/ci.xml
+      - run: python -m pytest -q --results reports/results.json -m "not performance and not regression" --cov=ai_model_testbench --cov-branch --cov-report=term --html=reports/ci.html --self-contained-html --junitxml=reports/ci.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:

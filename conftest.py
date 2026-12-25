@@ -1,6 +1,7 @@
 """Register test options before pytest interprets existing YAML paths."""
 
 from collections import Counter
+from uuid import uuid4
 from pathlib import Path
 from time import perf_counter
 import pytest
@@ -14,10 +15,11 @@ from copy import deepcopy
 
 
 def pytest_addoption(parser):
+    run = Path("reports") / uuid4().hex
     parser.addoption("--isolated", action="store_true")
-    parser.addoption("--failure-dir", default="reports/failures")
+    parser.addoption("--failure-dir", default=str(run / "failures"))
     parser.addoption("--config", default="configs/eon.yaml")
-    parser.addoption("--results", default="reports/results.json")
+    parser.addoption("--results", default=str(run / "results.json"))
     parser.addoption(
         "--timing-gate", action="store_true", help="Enable local relative latency checks"
     )

@@ -101,4 +101,4 @@ def test_performance(cfg, engine, batch, threads, record):
 @pytest.mark.regression
 def test_regression(cfg, engine, record, pytestconfig):
     """Require compatible frozen baseline, metrics, RSS and raw output agreement."""
-    record(**check_version(cfg, engine, pytestconfig.getoption("--timing-gate")))
+    record(**check_version(cfg, engine, pytestconfig.getoption("--timing-gate"), record))

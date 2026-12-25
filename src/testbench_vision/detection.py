@@ -1,4 +1,4 @@
-"""Serial batch-one COCO adapter. Predictions remain in original image coordinates."""
+"""Batch-one COCO adapter. Predictions remain in original image coordinates."""
 
 from pathlib import Path
 import cv2
@@ -7,6 +7,15 @@ from pycocotools.coco import COCO
 from pycocotools.cocoeval import COCOeval
 from ai_model_testbench.io_utils import verify, read
 from .artifacts import ANNOTATIONS, DATA
+
+
+class Frame(dict[str, np.ndarray]):
+    """Tensor keys stay unchanged. Geometry belongs to this input only."""
+
+    def __init__(self, images: np.ndarray, shape: tuple[int, int], ratio: float):
+        super().__init__(images=images)
+        self.original_shape = shape
+        self.ratio = ratio
 
 
 class ObjectDetectionTask:
@@ -35,17 +44,18 @@ class ObjectDetectionTask:
             cells.append(np.stack([x.ravel(), y.ravel(), np.full(n * n, stride)], axis=1))
         self.cells = np.vstack(cells).astype(np.float32)
 
-    def preprocess(self, raw: np.ndarray) -> dict:
+    @staticmethod
+    def preprocess(raw: np.ndarray) -> Frame:
+        if raw.ndim != 3 or raw.shape[2] != 3 or raw.dtype != np.uint8 or not raw.size:
+            raise ValueError("expected a nonempty BGR uint8 image")
         h, w = raw.shape[:2]
-        self.ratio = 416 / max(h, w)
-        resized = cv2.resize(
-            raw, (int(w * self.ratio), int(h * self.ratio)), interpolation=cv2.INTER_LINEAR
-        )
+        ratio = 416 / max(h, w)
+        resized = cv2.resize(raw, (int(w * ratio), int(h * ratio)), interpolation=cv2.INTER_LINEAR)
         chw = np.full((1, 3, 416, 416), 114, dtype=np.float32)
         chw[0, :, : resized.shape[0], : resized.shape[1]] = resized.transpose(2, 0, 1)
-        return {"images": chw}
+        return Frame(chw, (h, w), ratio)
 
-    def postprocess(self, x: dict, out: dict) -> tuple:
+    def postprocess(self, x: Frame, out: dict) -> tuple:
         a = out["predictions"][0]
         cls = np.argmax(a[:, 5:], axis=1)
         score = a[:, 4] * a[np.arange(len(a)), 5 + cls]
@@ -53,7 +63,7 @@ class ObjectDetectionTask:
         offsets = a[keep, :4]
         grid = self.cells[keep]
         cls, score = cls[keep], score[keep]
-        scale = grid[:, 2:3] / self.ratio
+        scale = grid[:, 2:3] / x.ratio
         wh = np.exp(offsets[:, 2:]) * scale
         boxes = np.column_stack(((offsets[:, :2] + grid[:, :2]) * scale - wh * 0.5, wh))
         idx = cv2.dnn.NMSBoxes(
