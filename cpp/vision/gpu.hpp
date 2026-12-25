@@ -177,7 +177,7 @@ public:
     if (!context->setTensorAddress("images", io->dx.ptr) ||
         !context->setTensorAddress("predictions", io->dy.ptr))
       throw std::runtime_error("setTensorAddress");
-    auto mark = [&](int i) {  check(cudaEventRecord(events[i].e,  stream.s)); };
+    auto mark = [&](int i) { check(cudaEventRecord(events[i].e, stream.s)); };
     mark(0);
     a = Clock::now();
     if (sync)

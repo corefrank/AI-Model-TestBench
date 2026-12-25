@@ -1,5 +1,6 @@
 #include "gpu.hpp"
 #include "task.hpp"
+#include "worker.hpp"
 #include <filesystem>
 #include <iomanip>
 #include <thread>
@@ -104,9 +105,10 @@ struct Writer {
 };
 
 int main(int argc, char **argv) try {
-  if (argc != 8)
+  if (argc != 8 && argc != 13)
     throw std::invalid_argument(
-        "vision plan sha256 source out count warmup mode");
+        "vision plan sha256 source out count warmup mode [workers capacity "
+        "block|reject fps delay_ms]");
   cv::setNumThreads(1);
   fs::path out(argv[4]);
   int count = std::stoi(argv[5]), warm = std::stoi(argv[6]);
@@ -120,28 +122,89 @@ int main(int argc, char **argv) try {
   Source source(argv[3]);
   auto start = Clock::now();
   Model model(argv[1], argv[2]);
-  Slot slot(model, mode);
+  int workers = argc == 13 ? std::stoi(argv[8]) : 0,
+      cap = argc == 13 ? std::stoi(argv[9]) : 1;
+  std::string policy = argc == 13 ? argv[10] : "block";
+  double fps = argc == 13 ? std::stod(argv[11]) : 0;
+  int delay = argc == 13 ? std::stoi(argv[12]) : 0;
+  if (workers < 0 || workers > 2 || cap < 1 || cap > 64 ||
+      (policy != "block" && policy != "reject") || fps < 0 ||
+      !std::isfinite(fps) || delay < 0 || delay > 1000)
+    throw std::invalid_argument("bad pipeline settings");
+  std::vector<std::unique_ptr<Slot>> slots;
+  for (int i = 0; i < std::max(1, workers); i++)
+    slots.push_back(std::make_unique<Slot>(model, mode));
   auto loaded = Clock::now();
   // Warm with the first frame, then include that same frame in the measured
   // population.
   cv::Mat first = source.get(0);
   Frame sample(0);
   sample.prepare(first);
-  for (int i = 0; i < warm; ++i)
-    slot.run(sample.x, [&](const float *y) { decode(y, sample.ratio); });
+  for (auto &slot : slots)
+    for (int i = 0; i < warm; ++i)
+      slot->run(sample.x, [&](const float *y) { decode(y, sample.ratio); });
   Writer writer(out);
+  using Pool = Workers<Job, Result>;
+  auto work = [&](size_t k, Job &job) {
+    return process(*slots[k], job, out, mode == "raw", delay);
+  };
+  std::unique_ptr<Pool> pool;
+  if (workers)
+    pool = std::make_unique<Pool>(workers, cap, work);
+  std::deque<std::future<Result>> pending;
+  std::ofstream queue(out / "queue.csv");
+  queue.exceptions(std::ios::failbit | std::ios::badbit);
+  queue << "id,depth,dropped,arrival_ms,lag_ms,submit_ms\n"
+        << std::setprecision(10);
+  auto consume = [&] {
+    if (pending.front().wait_for(std::chrono::seconds(10)) !=
+        std::future_status::ready)
+      throw std::runtime_error("result timeout");
+    writer.write(pending.front().get());
+    pending.pop_front();
+  };
   auto begin = Clock::now();
   for (int i = 0; i < count; ++i) {
     Job job(i);
+    Time due = begin;
+    if (fps > 0) {
+      due += std::chrono::duration_cast<Clock::duration>(
+          std::chrono::duration<double>(i / fps));
+      std::this_thread::sleep_until(due);
+    }
     job.start = Clock::now();
+    double arrival = ms(begin, job.start),
+           lag = fps > 0 ? ms(due, job.start) : 0;
     auto image = (i == 0 && source.cap.isOpened()) ? first : source.get(i);
     auto a = Clock::now();
     job.frame.prepare(image);
     job.queued = Clock::now();
     job.read = ms(job.start, a);
     job.pre = ms(a, job.queued);
-    writer.write(process(slot, job, out, mode == "raw", 0));
+    size_t depth = 0;
+    bool drop = false;
+    auto submit = Clock::now();
+    if (pool) {
+      try {
+        pending.emplace_back(
+            pool->submit(std::move(job), depth, policy == "reject"));
+      } catch (const Pool::Full &) {
+        drop = true;
+      }
+    } else
+      writer.write(work(0, job));
+    queue << i << ',' << depth << ',' << drop << ',' << arrival << ',' << lag
+          << ',' << (workers ? ms(submit) : 0) << '\n';
+    while (!pending.empty() && (pending.size() >= size_t(cap + workers + 1) ||
+                                pending.front().wait_for(std::chrono::seconds(
+                                    0)) == std::future_status::ready))
+      consume();
   }
+  while (!pending.empty())
+    consume();
+  if (pool)
+    pool->close();
+  queue.flush();
   writer.times.flush();
   writer.boxes.flush();
   double wall = ms(begin);
