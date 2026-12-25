@@ -21,6 +21,7 @@ def targets() -> dict[str, Target]:
         "fp32": Target("trt"),
         "fp16": Target("trt", precision="fp16"),
         "minmax": Target("trt", precision="int8"),
+        "neck": Target("trt", precision="int8"),
         "entropy": Target("trt", precision="int8"),
         **{mode: Target("ort", binding=mode) for mode in ("input", "dynamic", "reuse")},
     }
@@ -129,6 +130,7 @@ def main() -> None:
         "fp16": "fp32",
         "minmax": "fp32",
         "entropy": "fp32",
+        "neck": "fp32",
         "cpp": "fp32",
         "reuse": "ort",
         "input": "ort",

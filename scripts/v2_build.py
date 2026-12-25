@@ -42,6 +42,18 @@ def quantize(reg: VisionRegistry, mode: str) -> Path:
     path = CACHE / f"{mode}.onnx"
     if path.exists():
         return path
+    selected = None
+    if mode == "neck":
+        selected = [
+            node.name
+            for node in onnx.load(model).graph.node
+            if node.op_type == "Conv"
+            and node.name.startswith("/backbone/")
+            and not node.name.startswith("/backbone/backbone/")
+            and "/dconv/" not in node.name
+        ]
+        if not selected:
+            raise ValueError("no eligible neck layers")
     reader = Calibration()
     start = perf_counter()
     quantize_static(
@@ -50,12 +62,15 @@ def quantize(reg: VisionRegistry, mode: str) -> Path:
         reader,
         quant_format=QuantFormat.QDQ,
         op_types_to_quantize=["Conv"],
+        nodes_to_quantize=selected,
         activation_type=QuantType.QInt8,
         weight_type=QuantType.QInt8,
         per_channel=True,
-        calibrate_method={"minmax": CalibrationMethod.MinMax, "entropy": CalibrationMethod.Entropy}[
-            mode
-        ],
+        calibrate_method={
+            "neck": CalibrationMethod.MinMax,
+            "minmax": CalibrationMethod.MinMax,
+            "entropy": CalibrationMethod.Entropy,
+        }[mode],
         calibration_providers=["CPUExecutionProvider"],
         extra_options={
             "ActivationSymmetric": True,
@@ -74,6 +89,7 @@ def quantize(reg: VisionRegistry, mode: str) -> Path:
         path.with_suffix(".json"),
         dict(
             method=mode,
+            selected=selected,
             calibration=len(reader),
             seconds=perf_counter() - start,
             source=digest(model.read_bytes()),
@@ -88,7 +104,7 @@ def quantize(reg: VisionRegistry, mode: str) -> Path:
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["fp32", "fp16", "minmax", "entropy", "export"])
+    p.add_argument("mode", choices=["fp32", "fp16", "minmax", "entropy", "neck", "export"])
     mode = p.parse_args().mode
     reg = VisionRegistry(yaml.safe_load(Path("configs/yolox.yaml").read_text()))
     CACHE.mkdir(exist_ok=True, parents=True)
@@ -111,7 +127,7 @@ def main() -> None:
         if path.read_bytes() != reg.path("ort").read_bytes():
             raise ValueError("export differs from verified V1 graph")
         return
-    qdq = quantize(reg, mode) if mode in ("minmax", "entropy") else None
+    qdq = quantize(reg, mode) if mode in ("minmax", "entropy", "neck") else None
     print(engine_file(reg, "int8" if qdq else mode, qdq))
 
 
